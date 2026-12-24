@@ -54,7 +54,7 @@ const ANS = (() => {
     return '';
   }
   // practice check (no score)
-  const norm = v => String(v ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const norm = v => String(v ?? '').toLowerCase().replace(/[^a-z]/g, '');
   function check(q, key, v) {
     if (q.t === 'mcq' || q.t === 'tf') return v === key;
     if (q.t === 'type') return (Array.isArray(key) ? key : [key]).some(k => norm(k) === norm(v));

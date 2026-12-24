@@ -23,6 +23,7 @@ const GQ = (() => {
     BAD_DEADLINE: 'Choose an end time in the future.',
     BAD_INPUT: 'Please check what you typed.',
     NO_TEST: 'Quiz not found.',
+    IN_USE: 'This quiz is used in a challenge. Delete that challenge first, or keep the quiz.',
     NET: 'Could not connect. Check the internet and try again.'
   };
 
@@ -39,7 +40,8 @@ const GQ = (() => {
     let data = null; try { data = txt ? JSON.parse(txt) : null; } catch (_) { data = txt; }
     if (!res.ok) {
       const code = (data && data.message) || 'NET';
-      const err = new Error(ERR[code] || ERR.NET); err.code = code; throw err;
+      const bq = /^BAD_QUESTION:(\d+)/.exec(code);
+      const err = new Error(bq ? `Question ${bq[1]} is not complete. Check its text, choices and correct answer.` : (ERR[code] || ERR.NET)); err.code = bq ? 'BAD_QUESTION' : code; throw err;
     }
     return data;
   }

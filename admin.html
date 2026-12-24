@@ -211,10 +211,18 @@
       </form>
     </section>
     <section class="card">
+      <div class="bank-h"><h2 style="margin:0">📚 Question bank</h2><span class="grow"></span><button class="btn primary sm" id="newQuizBtn" type="button">+ New quiz</button></div>
+      <p class="muted" style="margin:4px 0 10px">Add, edit or delete questions, or make a new quiz. The ✨ AI helper inside writes questions for you.</p>
+      <ul class="slist" id="bankList"></ul>
+    </section>
+    <section class="card">
       <h2>Your challenges</h2>
       <ul class="slist" id="sList"></ul>
     </section>
   </main>
+
+  <!-- QUESTION EDITOR -->
+  <main id="vEdit" class="hidden"></main>
 
   <!-- DASHBOARD -->
   <main id="vDash" class="hidden">
@@ -282,6 +290,7 @@
 <script src="fun.js"></script>
 <script src="answers.js"></script>
 <script src="themes.js"></script>
+<script src="editor.js"></script>
 <script>
 (() => {
 const { rpc, $, $$, esc, mmss, longLeft, fmtDate, toast, ask, confetti } = GQ;
@@ -289,8 +298,8 @@ const TK = 'ta_admin_tok';
 let tok = localStorage.getItem(TK);
 let tests = [], sid = null, D = null, pollT = null, tickT = null, stageT = null, leftAt = 0, celebrated = new Set();
 const studentURL = code => location.href.replace(/admin\.html.*$/, '') + '?code=' + code;
-const views = ['vSetup','vLogin','vHome','vDash'];
-function show(v){ views.forEach(id => $('#'+id).classList.toggle('hidden', id !== v)); $('#acct').classList.toggle('hidden', !(v === 'vHome' || v === 'vDash')); }
+const views = ['vSetup','vLogin','vHome','vDash','vEdit'];
+function show(v){ views.forEach(id => $('#'+id).classList.toggle('hidden', id !== v)); $('#acct').classList.toggle('hidden', !(v === 'vHome' || v === 'vDash' || v === 'vEdit')); }
 
 async function guard(fn){
   try { return await fn(); }
@@ -366,6 +375,15 @@ async function loadHome(){
   tests = await guard(() => rpc('ta_admin_tests', { p_tok: tok }));
   if (!tests) return;
   $('#nfTest').innerHTML = tests.map(t => `<option value="${t.id}">${esc(t.title)} (${t.count} questions)</option>`).join('');
+  const pick = sessionStorage.getItem('ta_pick_test'); if (pick && tests.some(t => t.id === pick)) { $('#nfTest').value = pick; sessionStorage.removeItem('ta_pick_test'); }
+  $('#bankList').innerHTML = tests.map(t => `<li class="srow"><span class="t"><b>${esc(t.title)}</b><small class="muted">${t.count} questions</small></span>
+    <button class="btn navy sm" type="button" data-edit="${t.id}">✏️ Edit</button><button class="btn ghost sm" type="button" data-deltest="${t.id}" data-name="${esc(t.title)}" style="color:var(--bad)">Delete</button></li>`).join('');
+  $$('[data-edit]').forEach(b => b.onclick = () => openEditor(b.dataset.edit));
+  $$('[data-deltest]').forEach(b => b.onclick = async () => {
+    if (!await ask('Delete this quiz?', `“${b.dataset.name}” and its questions will be deleted for good.`, 'Delete for good', true)) return;
+    try { await rpc('ta_admin_test_delete', { p_tok: tok, p_test: b.dataset.deltest }); toast('Quiz deleted'); loadHome(); }
+    catch (err) { toast(err.message, 'bad'); }
+  });
   show('vHome');
   await loadSessions();
   history.replaceState(null, '', location.pathname);
@@ -394,6 +412,15 @@ $('#newForm').onsubmit = async e => {
     toast('Challenge created ✓ Code ' + r.code, 'ok'); openDash(r.id);
   } catch (err) { if (err.code === 'AUTH') return guard(() => { throw err; }); $('#newErr').textContent = err.message; }
 };
+
+// ----- question editor -----
+EDITOR.init(() => tok, id => { if (id) sessionStorage.setItem('ta_pick_test', id); loadHome(); window.scrollTo({ top: 0 }); });
+async function openEditor(id){
+  let T = null;
+  if (id) { try { T = await rpc('ta_admin_test_get', { p_tok: tok, p_test: id }); } catch (err) { if (err.code === 'AUTH') return guard(() => { throw err; }); return toast(err.message, 'bad'); } }
+  stopPoll(); EDITOR.open(T); show('vEdit'); window.scrollTo({ top: 0 });
+}
+$('#newQuizBtn').onclick = () => openEditor(null);
 
 // ----- dashboard -----
 let view = 'stage', S = { key: null, revealAsked: null, ticked: -1, startsAt: 0, qLeft: null, qLeftAt: 0, lastPlayers: 0 };
