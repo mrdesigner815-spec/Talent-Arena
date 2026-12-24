@@ -1,0 +1,49 @@
+/* Talent Arena: answer widgets for each question type: mcq, tf, type, order. */
+const ANS = (() => {
+  const esc = GQ.esc;
+  const hl = s => esc(s).replace(/\[\[(.+?)\]\]/g, '<mark>$1</mark>').replace(/\b([A-Z]{3,})\b/g, '<b>$1</b>');
+  // guided-discovery examples box ("Look & notice")
+  const exHTML = q => q && q.ex && q.ex.length ? `<div class="disc"><div class="disc-h"><span>🔍</span> Look &amp; notice <small>لاحظ الكلمة الملوّنة</small></div>${q.ex.map(e => `<p class="en">${hl(e)}</p>`).join('')}</div>` : '';
+  function render(el, q, opt = {}) {
+    el.innerHTML = ''; el.className = 'ans ans-' + q.t + (opt.locked ? ' locked' : '');
+    if (q.t === 'mcq' || q.t === 'tf') {
+      el.innerHTML = `<div class="tiles ${q.t === 'tf' ? 'two' : ''}">${q.c.map((c, i) => { const t = FUN.tile(q, i);
+        return `<button type="button" class="tile" style="--tc:${t.color}" data-i="${i}"><span class="shp">${t.shape}</span><span class="tt en">${esc(c)}</span></button>`; }).join('')}</div>`;
+      el.querySelectorAll('.tile').forEach(b => b.onclick = () => { if (!el.classList.contains('locked')) opt.onSubmit && opt.onSubmit(+b.dataset.i); });
+    } else if (q.t === 'type') {
+      el.innerHTML = `<form class="typebox"><input class="en" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer..." aria-label="اكتب إجابتك"><button class="btn primary" type="submit">أرسل</button></form>`;
+      const f = el.querySelector('form'), inp = f.querySelector('input');
+      f.onsubmit = e => { e.preventDefault(); const v = inp.value.trim(); if (!v || el.classList.contains('locked')) return; opt.onSubmit && opt.onSubmit(v); };
+      if (!opt.locked) setTimeout(() => inp.focus({ preventScroll: true }), 50);
+    } else if (q.t === 'order') {
+      const seq = [];
+      el.innerHTML = `<p class="muted ordhint">اضغط على العبارات بالترتيب الصحيح: الأولى ثم الثانية...</p>
+        <div class="ord">${q.items.map((t, i) => `<button type="button" class="oitem" data-i="${i}" style="--tc:${FUN.COLORS[i % 4]}"><span class="onum"></span><span class="en">${esc(t)}</span></button>`).join('')}</div>
+        <div class="ordbtns"><button type="button" class="btn ghost sm" data-reset>إعادة</button><button type="button" class="btn primary" data-send disabled>أرسل الترتيب</button></div>`;
+      const paint = () => {
+        el.querySelectorAll('.oitem').forEach(b => { const k = seq.indexOf(+b.dataset.i); b.classList.toggle('on', k >= 0); b.querySelector('.onum').textContent = k >= 0 ? k + 1 : ''; });
+        el.querySelector('[data-send]').disabled = seq.length !== q.items.length;
+      };
+      el.querySelectorAll('.oitem').forEach(b => b.onclick = () => {
+        if (el.classList.contains('locked')) return; const i = +b.dataset.i; const k = seq.indexOf(i);
+        if (k >= 0) seq.splice(k); else seq.push(i); FUN.sfx('tick'); paint();
+      });
+      el.querySelector('[data-reset]').onclick = () => { if (el.classList.contains('locked')) return; seq.length = 0; paint(); };
+      el.querySelector('[data-send]').onclick = () => { if (seq.length === q.items.length && !el.classList.contains('locked')) opt.onSubmit && opt.onSubmit(seq.slice()); };
+    }
+  }
+  const lock = el => el.classList.add('locked');
+  const unlock = el => el.classList.remove('locked');
+  function mark(el, val, ok) {
+    if (typeof val === 'number') { const b = el.querySelector(`.tile[data-i="${val}"]`); if (b) b.classList.add('picked', ok ? 'ok' : 'bad'); }
+    else el.classList.add(ok ? 'res-ok' : 'res-bad');
+  }
+  function keyHTML(q, key) {
+    if (key == null) return '';
+    if (q.t === 'mcq' || q.t === 'tf') { const t = FUN.tile(q, key); return `<div class="tile static" style="--tc:${t.color}"><span class="shp">${t.shape}</span><span class="tt en">${esc(q.c[key])}</span></div>`; }
+    if (q.t === 'type') return `<div class="keyword en">${esc(key[0])}</div>`;
+    if (q.t === 'order') return `<ol class="keyorder en">${key.map(i => `<li>${esc(q.items[i])}</li>`).join('')}</ol>`;
+    return '';
+  }
+  return { render, lock, unlock, mark, keyHTML, hl, exHTML };
+})();
