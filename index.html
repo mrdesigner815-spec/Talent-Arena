@@ -308,7 +308,7 @@ $('#joinForm').addEventListener('submit', async e => {
 $$('[data-leave]').forEach(b => b.onclick = async () => {
   if (!await ask('Join with another name?', 'You will leave on this device. Your current name stays on the teacher\'s list.', 'Yes, another name')) return;
   if (me) localStorage.removeItem(storeKey(me.code));
-  stop(); me = null; Q = null; FUN.music(null); show('vJoin');
+  stop(); me = null; Q = null; ord = null; FUN.music(null); show('vJoin');
 });
 
 (async () => {
@@ -342,7 +342,7 @@ async function refresh(first){
   if (st.mode === 'live' && st.status === 'lobby') { showLobby(); return schedule(2000); }
   if (st.mode === 'async' && !st.started) { showReady(); return schedule(15000); }
   if (!Q) {
-    try { Q = await rpc('ta_questions', { p_player: me.player_id, p_token: me.token }); }
+    try { Q = await rpc('ta_questions', { p_player: me.player_id, p_token: me.token }); ord = null; }
     catch (err) { return schedule(3000); }
     cur = firstOpen(0); show('vQuiz'); renderQ();
   } else if ($('#vQuiz').classList.contains('hidden')) { show('vQuiz'); renderQ(); }
@@ -398,8 +398,23 @@ $('#beginBtn').onclick = async () => {
 // ----- self-paced quiz -----
 const total = () => Q ? Q.questions.length : (st ? st.total : 20);
 const ansOf = i => st && st.answers ? st.answers[String(i)] : undefined;
+// question order: the teacher's order, or a fixed shuffle per student when the quiz asks for it
+let ord = null;
+function ordOf(){
+  const n = total();
+  if (ord && ord.length === n) return ord;
+  ord = Array.from({length: n}, (_, i) => i);
+  if (Q && Q.shuffle && me) {
+    let h = 2166136261;
+    for (const ch of String(me.player_id)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+    for (let i = n - 1; i > 0; i--) { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = (h ^ (h >>> 13)) >>> 0; const j = h % (i + 1); [ord[i], ord[j]] = [ord[j], ord[i]]; }
+  }
+  return ord;
+}
+const posOf = i => ordOf().indexOf(i);
 function firstOpen(from){
-  for (let k = 0; k < total(); k++) { const i = (from + k) % total(); if (ansOf(i) === undefined) return i; }
+  const o = ordOf();
+  for (let k = 0; k < o.length; k++) { const i = o[(from + k) % o.length]; if (ansOf(i) === undefined) return i; }
   return -1;
 }
 function passageHTML(p){ return `<h3>${esc(p.title)}</h3>` + p.paras.map((x,i) => `<p><span class="pn">${i+1}</span>${esc(x)}</p>`).join(''); }
@@ -415,7 +430,7 @@ function renderQ(){
   $('#qType').textContent = FUN.TYPE_AR[q.t] || '';
   $('#qGold').classList.toggle('hidden', !q.gold);
   setPassage($('#qPassage'), q, Q.sections, Q.passage);
-  $('#qNum').textContent = `Question ${cur + 1} of ${total()}`;
+  $('#qNum').textContent = `Question ${posOf(cur) + 1} of ${total()}`;
   $('#qEx').innerHTML = ANS.exHTML(q);
   $('#qText').innerHTML = ANS.hl(q.q);
   const a = ansOf(cur);
@@ -430,7 +445,7 @@ function paintBar(){
   $('#qStreak').textContent = st.streak >= 2 ? `🔥${st.streak}` : '';
   $('#qBar').style.width = (st.answered / st.total * 100) + '%';
   const d = $('#qDots');
-  d.innerHTML = Array.from({length: total()}, (_, i) => { const a = ansOf(i); return `<button type="button" class="dot ${a === true ? 'ok' : a === false ? 'bad' : ''} ${i === cur ? 'cur' : ''}" data-i="${i}" aria-label="Question ${i+1}">${i+1}</button>`; }).join('');
+  d.innerHTML = ordOf().map((i, k) => { const a = ansOf(i); return `<button type="button" class="dot ${a === true ? 'ok' : a === false ? 'bad' : ''} ${i === cur ? 'cur' : ''}" data-i="${i}" aria-label="Question ${k+1}">${k+1}</button>`; }).join('');
   $$('.dot', d).forEach(b => b.onclick = () => { cur = +b.dataset.i; renderQ(); window.scrollTo({top:0,behavior:'smooth'}); });
 }
 async function pick(val){
@@ -449,7 +464,7 @@ async function pick(val){
     setTimeout(() => {
       busy = false;
       if (r.finished) return refresh(false);
-      const n = firstOpen(cur + 1); if (n >= 0) { cur = n; renderQ(); window.scrollTo({top:0,behavior:'smooth'}); }
+      const n = firstOpen(posOf(cur) + 1); if (n >= 0) { cur = n; renderQ(); window.scrollTo({top:0,behavior:'smooth'}); }
     }, 1000);
   } catch (err) {
     busy = false; ANS.unlock($('#qAns'));
@@ -458,7 +473,7 @@ async function pick(val){
   }
 }
 const pickOne = a => a[Math.random() * a.length | 0];
-$('#skipBtn').onclick = () => { const n = firstOpen(cur + 1); if (n >= 0 && n !== cur) { cur = n; renderQ(); } else toast('This is the last unanswered question'); };
+$('#skipBtn').onclick = () => { const n = firstOpen(posOf(cur) + 1); if (n >= 0 && n !== cur) { cur = n; renderQ(); } else toast('This is the last unanswered question'); };
 $('#finishBtn').onclick = async () => {
   const left = st.total - st.answered;
   if (!await ask('Finish the quiz now?', left ? `${left} question${left === 1 ? ' is' : 's are'} still unanswered, and you can't go back after finishing.` : 'You will see your score and rank.', 'Yes, finish', left > 0)) return;
