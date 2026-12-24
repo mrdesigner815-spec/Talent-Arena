@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Talent Arena | Live English Challenge</title>
-<meta name="description" content="Talent Arena: a live class challenge for Grade 6 at Ajyal Al-Mawahib Schools. Scan the QR, pick your character and discover the rule yourself.">
+<meta name="description" content="Talent Arena: a live class challenge for Grade 6 at Ajyal Al-Mawahib Schools. Scan the QR, pick your dream job and discover the rule yourself.">
 <meta name="theme-color" content="#4b1fa8">
 <link rel="icon" href="assets/emblem.svg" type="image/svg+xml">
 <meta property="og:title" content="Talent Arena | Live English Challenge">
-<meta property="og:description" content="Join the challenge, pick your character and discover the rule yourself.">
+<meta property="og:description" content="Join the challenge, pick your dream job and discover the rule yourself.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=Cairo:wght@400;600;700;800;900&family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -106,14 +106,14 @@
     </section>
     <section class="card join">
       <h1>Join the Live Challenge</h1>
-      <p class="lead muted">Scan the QR code on the teacher's screen with your iPad camera, then type your name and pick your character.</p>
+      <p class="lead muted">Scan the QR code on the teacher's screen with your iPad camera, then type your name and pick your dream job.</p>
       <div class="stats"><span>🔍 Notice</span><span>💡 Discover the rule</span><span>✍️ Practise</span><span>🏆 Points &amp; podium</span></div>
       <form id="joinForm" novalidate>
         <div class="codechip hidden" id="codeChip"><span>✓ Challenge code</span><b class="en" id="codeVal"></b><button type="button" class="btn ghost sm" id="chgCode">Change</button></div>
         <label class="field" id="pinWrap"><span>Challenge code</span><input id="pin" class="pin" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000" required></label>
         <label class="field"><span>Your name</span><input id="name" maxlength="30" autocomplete="name" placeholder="e.g. Faisal Ahmed" autocapitalize="words" required></label>
-        <div class="field"><span>Pick your character: <b id="budName" style="color:var(--green)"></b></span>
-          <div class="buds" id="buds" role="radiogroup" aria-label="Characters"></div></div>
+        <div class="field"><span>Pick your dream job: <b id="budName" style="color:var(--green)"></b></span>
+          <div class="buds" id="buds" role="radiogroup" aria-label="Dream jobs"></div></div>
         <button class="btn primary block" id="joinBtn" type="submit">Join the challenge</button>
         <p class="err" id="joinErr" role="alert"></p>
       </form>

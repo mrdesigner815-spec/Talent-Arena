@@ -129,7 +129,7 @@ const GQ = (() => {
         <h2 id="ab-t">How to play in Talent Arena</h2>
         <ol class="howto">
           <li><span>📷</span><div><b>Scan the QR</b><small>Use your iPad camera on the teacher\'s screen. The code fills in by itself.</small></div></li>
-          <li><span>🦸</span><div><b>Pick your character</b><small>Type your name and choose your hero. You will appear on the screen.</small></div></li>
+          <li><span>🧑‍🚀</span><div><b>Pick your dream job</b><small>Type your name and choose the job you dream of. You will appear on the screen.</small></div></li>
           <li><span>🔍</span><div><b>Notice and discover</b><small>Read the examples, look at the coloured word, and work out the rule yourself.</small></div></li>
           <li><span>⚡</span><div><b>Answer fast</b><small>The faster you answer, the more points you get. A 🔥 streak gives bonus points.</small></div></li>
         </ol>
