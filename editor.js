@@ -101,6 +101,7 @@ const EDITOR = (() => {
       <p class="err" id="qeErr" role="alert"></p>
       <div style="text-align:center;margin:10px 0 30px"><button class="btn primary" type="button" data-act="save" style="font-size:1.15rem">💾 Save quiz</button></div>`;
     bind(v);
+    $('#aiFile', v).onchange = ev => { readFiles([...ev.target.files]); ev.target.value = ''; };
   }
   function rerenderList() { $('#qeList').innerHTML = E.items.map(card).join(''); $('#vEdit .dhead .muted').textContent = `${E.items.length} question${E.items.length === 1 ? '' : 's'}`; }
 
@@ -169,7 +170,10 @@ const EDITOR = (() => {
         <label class="field"><span>Approach</span><select id="aiWay">${sel([['guided', 'Guided discovery (notice, find the rule, practise)'], ['practice', 'Practice and review'], ['reading', 'Reading comprehension'], ['vocab', 'Vocabulary']], 'guided')}</select></label>
       </div>
       <div class="field"><span>Question types</span><div class="ai-types">${Object.entries(TYPES).map(([k, n]) => `<label><input type="checkbox" class="aiT" value="${k}" checked> ${n}</label>`).join('')}</div></div>
-      <label class="field"><span>Lesson text, words or rules from the book (optional, makes the questions match your lesson)</span><textarea id="aiText" rows="4" placeholder="Paste the vocabulary list, grammar box or reading text here..."></textarea></label>
+      <div class="ai-file"><label class="btn navy" for="aiFile">📎 Add file or image</label><input type="file" id="aiFile" accept="image/*,application/pdf" multiple hidden>
+        <span class="muted">A photo or screenshot of a book page, or a PDF. The page reads the words in it and puts them in the box below.</span>
+        <div class="ai-prog hidden" id="aiProg"><i></i><span></span></div><div class="ai-thumbs" id="aiThumbs"></div></div>
+      <label class="field"><span>Lesson text, words or rules from the book (filled from your file, or paste it here)</span><textarea id="aiText" rows="5" placeholder="Paste the vocabulary list, grammar box or reading text here..."></textarea></label>
       <div class="ai-steps"><button class="btn primary" type="button" data-act="aicopy">1. Copy the prompt</button>
         <a class="btn ghost" href="https://claude.ai/new" target="_blank" rel="noopener">2. Open Claude ↗</a><span class="muted">Paste the prompt there, then copy the whole answer.</span></div>
       <label class="field"><span>3. Paste the AI's answer here</span><textarea id="aiPaste" rows="5" class="en" placeholder='[{"type":"mcq", ...}]'></textarea></label>
@@ -191,7 +195,7 @@ Number of questions: exactly ${n}
 ${wayTxt}
 Allowed question types: ${ty.join(', ')} (mcq = 4 choices, tf = true/false, type = one word or short phrase typed by the student, order = put 3-6 sentence parts in order).
 Rules: simple clear English for young learners; one correct answer only; vary which choice is correct (do NOT always use the first choice); mark the key word in examples with [[ ]]; give a one or two sentence explanation in simple English; mark 1 or 2 important questions as "gold": true.
-${text ? `Use ONLY this lesson content from the book:\n"""\n${text}\n"""\n` : ''}
+${text ? `Use ONLY this lesson content from the book (it may come from a photo, so ignore small reading mistakes):\n"""\n${text}\n"""\n` : ''}
 Answer with ONLY a JSON array, no other text, in this exact format:
 [
  {"type":"mcq","step":"Step 1: Look & Notice","examples":["The boy [[who]] won is my brother."],"question":"WHO talks about:","options":["things","places","times","people"],"answer":3,"explanation":"...","gold":false},
@@ -224,6 +228,62 @@ Answer with ONLY a JSON array, no other text, in this exact format:
     if (!out.length) throw new Error('No questions could be read from the answer.');
     return out;
   }
+  // ---------- read a book page from a photo or PDF (all in the browser, free, no key) ----------
+  const loadJS = src => new Promise((res, rej) => { if (document.querySelector(`script[src="${src}"]`)) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not load the reading tool. Check the internet.')); document.head.appendChild(s); });
+  const TESS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+  const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+  function progress(msg, p) {
+    const box = $('#aiProg'); if (!box) return;
+    box.classList.toggle('hidden', msg == null); if (msg == null) return;
+    $('span', box).textContent = msg; $('i', box).style.width = Math.round((p || 0) * 100) + '%';
+  }
+  let ocrWorker = null;
+  async function ocr(img, label) {
+    await loadJS(TESS);
+    if (!ocrWorker) ocrWorker = await Tesseract.createWorker('eng', 1, { logger: m => { if (m.status === 'recognizing text') progress(`Reading ${label}...`, m.progress); } });
+    const r = await ocrWorker.recognize(img);
+    return (r.data.text || '').trim();
+  }
+  async function readPDF(file) {
+    await loadJS(PDFJS);
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+    const doc = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+    const n = Math.min(doc.numPages, 12), out = [];
+    if (doc.numPages > 12) toast(`Only the first 12 pages are read. Send the unit's pages alone for best results.`);
+    for (let i = 1; i <= n; i++) {
+      progress(`Reading page ${i} of ${n}...`, (i - 1) / n);
+      const page = await doc.getPage(i);
+      let txt = (await page.getTextContent()).items.map(x => x.str).join(' ').replace(/\s+/g, ' ').trim();
+      if (txt.length < 40) {
+        const vp = page.getViewport({ scale: 2 }), cv = document.createElement('canvas');
+        cv.width = vp.width; cv.height = vp.height;
+        await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+        txt = await ocr(cv, `page ${i} of ${n}`);
+      }
+      if (txt) out.push(`[Page ${i}]\n${txt}`);
+    }
+    return out.join('\n\n');
+  }
+  async function readFiles(files) {
+    if (!files.length) return;
+    const box = $('#aiText'), thumbs = $('#aiThumbs');
+    $('#aiMsg').textContent = '';
+    try {
+      for (const f of files) {
+        if (f.size > 40 * 1024 * 1024) { toast(`${f.name} is too big (40 MB max).`, 'bad'); continue; }
+        const isPDF = f.type === 'application/pdf' || /\.pdf$/i.test(f.name), isImg = f.type.startsWith('image/');
+        if (!isPDF && !isImg) { toast(`${f.name}: use a photo or a PDF.`, 'bad'); continue; }
+        thumbs.insertAdjacentHTML('beforeend', isImg ? `<img alt="" src="${URL.createObjectURL(f)}">` : `<span class="pdfchip">📄 ${esc(f.name)}</span>`);
+        progress(`Reading ${f.name}...`, 0);
+        const txt = isPDF ? await readPDF(f) : await ocr(f, f.name);
+        if (txt) box.value = (box.value.trim() ? box.value.trim() + '\n\n' : '') + txt;
+      }
+      progress(null);
+      $('#aiMsg').textContent = box.value.trim() ? '✓ The page is read. Check the text in the box, then press "1. Copy the prompt".' : '✗ No words were found. Try a clearer, closer photo.';
+      FUN.sfx('ok');
+    } catch (err) { progress(null); toast(err.message || 'Could not read the file.', 'bad'); }
+  }
+
   async function aiAction(act) {
     if (act === 'aicopy') {
       const p = prompt();
