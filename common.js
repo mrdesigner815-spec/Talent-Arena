@@ -6,7 +6,8 @@ const GQ = (() => {
   const ERR = {
     NO_SESSION: 'Wrong challenge code. Scan the QR again or type the number from the screen.',
     ENDED: 'This challenge has ended.',
-    NAME_TAKEN: 'This name is already in the challenge. Add your family name or a number.',
+    NAME_TAKEN: 'This name is already in the challenge. Add your family name.',
+    NAME_RULE: 'Please write your real name (for example: Faisal or Faisal Ahmed). Nicknames and rude words are not allowed. You can also tap "Use my job name".',
     BAD_NAME: 'Type a name of 2 to 30 letters.',
     FULL: 'The challenge is full.',
     NOT_STARTED: 'The challenge has not started yet.',

@@ -111,7 +111,8 @@
       <form id="joinForm" novalidate>
         <div class="codechip hidden" id="codeChip"><span>✓ Challenge code</span><b class="en" id="codeVal"></b><button type="button" class="btn ghost sm" id="chgCode">Change</button></div>
         <label class="field" id="pinWrap"><span>Challenge code</span><input id="pin" class="pin" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000" required></label>
-        <label class="field"><span>Your name</span><input id="name" maxlength="30" autocomplete="name" placeholder="e.g. Faisal Ahmed" autocapitalize="words" required></label>
+        <label class="field"><span>Your real name</span><input id="name" maxlength="30" autocomplete="name" placeholder="e.g. Faisal Ahmed" autocapitalize="words" required></label>
+        <p class="muted" style="margin:-4px 0 8px;font-size:.85rem">Write your real first name. Nicknames are not allowed. <button type="button" class="linkbtn" id="useJob">Use my job name</button></p>
         <div class="field"><span>Pick your dream job: <b id="budName" style="color:var(--green)"></b></span>
           <div class="buds" id="buds" role="radiogroup" aria-label="Dream jobs"></div></div>
         <button class="btn primary block" id="joinBtn" type="submit">Join the challenge</button>
@@ -283,6 +284,7 @@ function paintCode(){
   $('#codeChip').classList.toggle('hidden', !fromQR);
   $('#codeVal').textContent = pin.value;
 }
+$('#useJob').onclick = () => { $('#name').value = FUN.avatarName(budPick); $('#joinErr').textContent = ''; };
 $('#chgCode').onclick = () => { pin.value = ''; $('#pinWrap').classList.remove('hidden'); $('#codeChip').classList.add('hidden'); pin.focus(); };
 paintCode();
 
@@ -292,6 +294,7 @@ $('#joinForm').addEventListener('submit', async e => {
   $('#joinErr').textContent = '';
   if (code.length !== 6) return $('#joinErr').textContent = 'The code has 6 digits.';
   if (name.length < 2) return $('#joinErr').textContent = GQ.ERR.BAD_NAME;
+  if (!/^[A-Za-z\u0621-\u064A]+([ '\-][A-Za-z\u0621-\u064A]+)*( [0-9]{1,2})?$/.test(name) || /(.)\1\1/i.test(name)) return $('#joinErr').textContent = GQ.ERR.NAME_RULE;
   const b = $('#joinBtn'); b.disabled = true; b.textContent = 'Joining...';
   try {
     const r = await rpc('ta_join', { p_code: code, p_name: name, p_avatar: budPick });
@@ -301,7 +304,10 @@ $('#joinForm').addEventListener('submit', async e => {
     history.replaceState(null, '', '?code=' + code);
     FUN.sfx('go');
     await refresh(true);
-  } catch (err) { $('#joinErr').textContent = err.message; }
+  } catch (err) {
+    if (err.code === 'NAME_TAKEN' && name.toLowerCase().startsWith(FUN.avatarName(budPick).toLowerCase())) { const m = name.match(/ (\d+)$/); $('#name').value = FUN.avatarName(budPick) + ' ' + (m ? +m[1] + 1 : 2); $('#joinErr').textContent = 'This job name is taken. Tap Join again to use ' + $('#name').value + '.'; }
+    else $('#joinErr').textContent = err.message;
+  }
   finally { b.disabled = false; b.textContent = 'Join the challenge'; }
 });
 
@@ -433,9 +439,9 @@ function renderQ(){
   $('#qNum').textContent = `Question ${posOf(cur) + 1} of ${total()}`;
   $('#qEx').innerHTML = ANS.exHTML(q);
   $('#qText').innerHTML = ANS.hl(q.q);
-  const a = ansOf(cur);
+  const a = ansOf(cur), tr = triesOf(cur);
   ANS.render($('#qAns'), q, { locked: a !== undefined, onSubmit: v => pick(v) });
-  $('#qFb').className = 'fb'; $('#qFb').textContent = a === undefined ? '' : (a ? '✓ You answered this correctly' : '✗ You answered this, but it was wrong');
+  $('#qFb').className = 'fb' + (tr ? ' bad' : ''); $('#qFb').textContent = a === undefined ? (tr ? `✗ Not yet. Try again: ${3 - tr} ${3 - tr === 1 ? 'try' : 'tries'} left` : '') : (a ? '✓ You answered this correctly' : '✗ The correct answer is shown in your review');
   paintBar();
 }
 function paintBar(){
@@ -453,25 +459,31 @@ async function pick(val){
   busy = true; ANS.lock($('#qAns'));
   try {
     const r = await rpc('ta_answer', { p_player: me.player_id, p_token: me.token, p_q: cur, p_answer: val });
-    st.answers = st.answers || {}; st.answers[String(cur)] = r.correct;
     st.score = r.score; st.answered = r.answered; st.finished = r.finished;
     if (r.points != null) st.points = r.points; if (r.streak != null) st.streak = r.streak;
+    st.tries = st.tries || {}; st.answers = st.answers || {};
+    const retry = !r.correct && r.tries_left > 0;
+    if (retry) st.tries[String(cur)] = r.tries; else { delete st.tries[String(cur)]; st.answers[String(cur)] = r.correct; }
     ANS.mark($('#qAns'), val, r.correct);
     FUN.sfx(r.correct ? 'ok' : 'bad');
     const fb = $('#qFb'); fb.className = 'fb ' + (r.correct ? 'ok' : 'bad');
-    fb.textContent = r.correct ? (st.streak >= 3 ? `🔥 ${st.streak} in a row! Keep going` : pickOne(['✓ Correct! Excellent','✓ Right answer!','✓ Awesome!'])) : '✗ Not quite. Focus on the next one';
+    if (r.correct) fb.textContent = r.tries > 1 ? pickOne(['✓ You got it this time! Well done','✓ Great, you fixed it!']) : (st.streak >= 3 ? `🔥 ${st.streak} in a row! Keep going` : pickOne(['✓ Correct! Excellent','✓ Right answer!','✓ Awesome!']));
+    else if (retry) fb.textContent = `✗ Not quite. Try again: ${r.tries_left} ${r.tries_left === 1 ? 'try' : 'tries'} left`;
+    else { fb.innerHTML = `✗ The correct answer is: <span class="en">${ANS.keyHTML(Q.questions[cur], r.key)}</span>${r.expl ? `<div class="muted" style="margin-top:6px">💡 ${esc(r.expl)}</div>` : ''}`; }
     paintBar();
+    if (retry) { setTimeout(() => { busy = false; ANS.render($('#qAns'), Q.questions[cur], { locked: false, onSubmit: v => pick(v) }); }, 900); return; }
     setTimeout(() => {
       busy = false;
       if (r.finished) return refresh(false);
       const n = firstOpen(posOf(cur) + 1); if (n >= 0) { cur = n; renderQ(); window.scrollTo({top:0,behavior:'smooth'}); }
-    }, 1000);
+    }, r.correct ? 1000 : 3500);
   } catch (err) {
     busy = false; ANS.unlock($('#qAns'));
     toast(err.message, 'bad');
     if (['ENDED','TIME_UP','FINISHED','PAUSED','NO_PLAYER'].includes(err.code)) refresh(false);
   }
 }
+const triesOf = i => (st && st.tries && st.tries[String(i)]) || 0;
 const pickOne = a => a[Math.random() * a.length | 0];
 $('#skipBtn').onclick = () => { const n = firstOpen(posOf(cur) + 1); if (n >= 0 && n !== cur) { cur = n; renderQ(); } else toast('This is the last unanswered question'); };
 $('#finishBtn').onclick = async () => {
