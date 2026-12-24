@@ -461,9 +461,10 @@ function render(){
   // podium
   if (s.status === 'ended' && P.length) {
     const t = P.slice(0, 3);
-    $('#podium').innerHTML = `<div class="podium">${[1,0,2].filter(i => t[i]).map(i => `<div class="pod p${i+1}">${FUN.avatar(t[i].avatar, 84)}<div class="medal">${['🥇','🥈','🥉'][i]}</div><div class="who">${esc(t[i].name)}</div><div class="pts">${val(t[i])}${!host && t[i].fsecs != null ? ' · ' + mmss(t[i].fsecs) : ''}</div><div class="bar">${i+1}</div></div>`).join('')}</div>`;
+    const podH = `<div class="podium">${[1,0,2].filter(i => t[i]).map(i => `<div class="pod p${i+1}">${FUN.avatar(t[i].avatar, 84)}<div class="medal">${['🥇','🥈','🥉'][i]}</div><div class="who">${esc(t[i].name)}</div><div class="pts">${val(t[i])}${!host && t[i].fsecs != null ? ' · ' + mmss(t[i].fsecs) : ''}</div><div class="bar">${i+1}</div></div>`).join('')}</div>`;
+    if ($('#podium').dataset.h !== podH) { $('#podium').dataset.h = podH; $('#podium').innerHTML = podH; }
     if (!celebrated.has(s.id)) { celebrated.add(s.id); celebrate(); }
-  } else $('#podium').innerHTML = '';
+  } else { $('#podium').innerHTML = ''; $('#podium').dataset.h = ''; }
   $('#celebBtn').classList.toggle('hidden', !(s.status === 'ended' && P.length));
   renderReview();
   // views

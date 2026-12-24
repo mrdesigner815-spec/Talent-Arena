@@ -304,7 +304,8 @@ body[data-theme]:not([data-theme=""]) .fx-bg{opacity:.25}
 .podium.rise .pod{animation:podUp .7s cubic-bezier(.2,1.4,.4,1) both}
 .podium.rise .pod.p3{animation-delay:.2s}.podium.rise .pod.p2{animation-delay:.7s}.podium.rise .pod.p1{animation-delay:1.2s}
 @keyframes podUp{from{transform:translateY(80px);opacity:0}to{transform:none;opacity:1}}
-#dnHead.champ{background:linear-gradient(90deg,#ffd23f,#ff8a3d,#ff5d9e,#ffd23f);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3s linear infinite;font-size:clamp(1.6rem,6vw,2.4rem)}
+.champ-t{background:linear-gradient(90deg,#ffd23f,#ff8a3d,#ff5d9e,#7b2ff7,#ffd23f);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3s linear infinite}
+.medal-e{display:inline-block;font-size:1.3em;animation:budHop 1.2s ease-in-out infinite}
 @keyframes shine{to{background-position:300% 0}}
 /* cinematic celebration (teacher screen) */
 .celeb{position:fixed;inset:0;z-index:90;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 30%,#3a1585,#12063a 70%);animation:fade .4s;transition:opacity .4s}

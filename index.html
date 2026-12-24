@@ -248,6 +248,7 @@ const { rpc, $, $$, esc, mmss, longLeft, fmtDate, toast, ask, confetti, renderCh
 const pageLink = location.origin + location.pathname;
 let me = null, st = null, Q = null;
 let cur = 0, busy = false, leftAt = 0, leftVal = null, pollT = null, tickT = null, boardShown = false, celebrated = false;
+let champ = null;
 let H = { key: null, submitted: false, lastPhase: null, qLeftAt: 0, qLeft: null, qTime: 20, startsAt: 0, ticked: -1 };
 let budPick = Math.floor(Math.random() * FUN.BUD.length);
 const LAST = { points: 0, streak: 0 };
@@ -332,7 +333,7 @@ async function refresh(first){
     return schedule(3000);
   }
   $('#pauseBox').classList.toggle('hidden', st.status !== 'paused' || st.finished);
-  $('#hdrBadge').textContent = (st.class_name ? 'Class ' + st.class_name + ' · ' : '') + (st.mode === 'host' ? 'Screen Challenge' : st.mode === 'live' ? 'Live' : 'Open until deadline');
+  $('#hdrBadge').textContent = (st.class_name ? 'Class ' + st.class_name + ' · ' : '') + (st.status === 'ended' ? 'Finished' : st.mode === 'host' ? 'Screen Challenge' : st.mode === 'live' ? 'Live' : 'Open until deadline');
 
   if (st.review) { FUN.music(null); THEMES.body(null); showReview(st.review); return schedule(2500); }
   if (st.status === 'ended' || (st.mode !== 'host' && st.finished)) { FUN.music(null); THEMES.body(null); await showDone(); return schedule(3000); }
@@ -611,7 +612,7 @@ async function showDone(){
   $('#dnScore').textContent = st.score; $('#dnTot').textContent = '/' + st.total;
   $('#dnRing').style.setProperty('--p', pct);
   $('#dnPts').textContent = `${(st.points||0).toLocaleString('en')} pts`;
-  $('#dnHead').textContent = pct >= 90 ? 'Champion performance! 🏆' : pct >= 70 ? 'Well done! 👏' : pct >= 50 ? 'Good start 💪' : 'Don\'t give up! 📚';
+  if (champ != null) { $('#dnHead').innerHTML = champ; } else $('#dnHead').textContent = pct >= 90 ? 'Champion performance! 🏆' : pct >= 70 ? 'Well done! 👏' : pct >= 50 ? 'Good start 💪' : 'Don\'t give up! 📚';
   $('#dnMsg').textContent = pct >= 70 ? 'Keep it up, and review the questions you missed.' : 'Go back to the examples and look at the word before who, which and that. You will find the rule yourself.';
   if (!celebrated && pct >= 70) { celebrated = true; confetti(); FUN.sfx('win'); }
   try {
@@ -623,10 +624,11 @@ async function showDone(){
     $('#dnWait').textContent = ended ? 'The challenge is over. This is the final ranking.' : `${finishedCount} of ${rows.length} finished. The ranking updates until the quiz ends.`;
     const val = r => host ? (r.points||0).toLocaleString('en') : `${r.score}/${st.total}`;
     const top = rows.slice(0, 3);
-    $('#dnPodium').innerHTML = ended && top.length ? `<div class="podium rise">${[1,0,2].filter(i => top[i]).map(i => `<div class="pod p${i+1}">${FUN.avatar(top[i].avatar, 56)}<div class="medal">${['🥇','🥈','🥉'][i]}</div><div class="who">${esc(top[i].name)}</div><div class="pts2">${val(top[i])}</div><div class="bar">${i+1}</div></div>`).join('')}</div>` : '';
+    const podHTML = ended && top.length ? `<div class="podium rise">${[1,0,2].filter(i => top[i]).map(i => `<div class="pod p${i+1}">${FUN.avatar(top[i].avatar, 56)}<div class="medal">${['🥇','🥈','🥉'][i]}</div><div class="who">${esc(top[i].name)}</div><div class="pts2">${val(top[i])}</div><div class="bar">${i+1}</div></div>`).join('')}</div>` : '';
+    if ($('#dnPodium').dataset.h !== podHTML) { $('#dnPodium').dataset.h = podHTML; $('#dnPodium').innerHTML = podHTML; }
     if (ended && !boardShown) {
       boardShown = true;
-      if (myIdx >= 0 && myIdx < 3) { $('#dnHead').textContent = ['🥇 You are the CHAMPION!', '🥈 Second place! Amazing!', '🥉 Third place! Brilliant!'][myIdx]; $('#dnHead').classList.add('champ'); FUN.sfx('fanfare'); GQ.fireworks(6000); confetti(220); setTimeout(() => confetti(160), 1500); }
+      if (myIdx >= 0 && myIdx < 3) { champ = `<span class="medal-e">${['🥇', '🥈', '🥉'][myIdx]}</span> <span class="champ-t">${['You are the CHAMPION!', 'Second place! Amazing!', 'Third place! Brilliant!'][myIdx]}</span>`; $('#dnHead').innerHTML = champ; FUN.sfx('fanfare'); GQ.fireworks(6000); confetti(220); setTimeout(() => confetti(160), 1500); }
       else { FUN.sfx('win'); confetti(140); }
     }
     $('#myReviewBtn').classList.toggle('hidden', !(ended || (b.mode !== 'host' && st.finished)));
