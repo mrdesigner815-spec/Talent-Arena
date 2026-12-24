@@ -132,7 +132,6 @@
 .chart .opt{font-size:.95rem;font-weight:700;text-align:center;min-height:2.6em}
 .clue{background:#fff8e1;border:2px solid #ffe08a;border-radius:16px;padding:12px 16px;color:#5c4400;font-weight:600}
 .clue.big{font-size:1.2rem;max-width:1000px;margin:0 auto}
-.clue [dir=rtl]{text-align:right;font-family:"Cairo",sans-serif;margin-top:4px}
 .sg-key{display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:800;margin:10px 0}
 .typed{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}
 .typed span{padding:6px 14px;border-radius:999px;font-weight:700}
@@ -156,7 +155,7 @@
 </head>
 <body>
 <div class="wrap wide">
-  <header class="top"><a class="brand" href="admin.html" aria-label="Talent Arena: ساحة المواهب"><img src="assets/emblem.svg" alt="" width="44" height="44"><span><b class="en">Talent <i>Arena</i></b><small>ساحة المواهب</small></span></a>
+  <header class="top"><a class="brand" href="admin.html" aria-label="Talent Arena"><img src="assets/emblem.svg" alt="" width="44" height="44"><span><b class="en">Talent <i>Arena</i></b><small>Teacher Dashboard</small></span></a>
     <div id="acct" class="hidden" style="display:flex;gap:8px">
       <button class="sound" id="snd" type="button" aria-label="Sound">🔊</button>
       <button class="btn ghost sm" id="pwBtn" type="button">Change password</button>
@@ -194,12 +193,15 @@
       <h1>New challenge</h1>
       <form id="newForm">
         <label class="field"><span>Quiz</span><select id="nfTest"></select></label>
-        <label class="field"><span>Title students see (optional)</span><input id="nfTitle" maxlength="80" placeholder="e.g. Grade 6A: who, which, that"></label>
+        <div class="field"><span>Class</span><div class="seg" role="radiogroup" aria-label="Class">
+          <label><input type="radio" name="cls" value="5A"><b>5A</b></label><label><input type="radio" name="cls" value="6A" checked><b>6A</b></label><label><input type="radio" name="cls" value="6B"><b>6B</b></label></div></div>
+        <label class="field"><span>Title students see (optional)</span><input id="nfTitle" maxlength="80" placeholder="e.g. Who, which, that"></label>
         <div class="modes" role="radiogroup" aria-label="Mode">
           <label class="mode"><input type="radio" name="mode" value="host" checked> <b>🎮 Screen Challenge</b><small>You show each question on the screen and students answer on their iPads, with a timer and speed points. The answer and ranking show after each question.</small></label>
           <label class="mode"><input type="radio" name="mode" value="live"> <b>Live, self-paced</b><small>Everyone starts together and each student goes at their own pace. You see their cards live.</small></label>
           <label class="mode"><input type="radio" name="mode" value="async"> <b>Any time</b><small>Each student joins when it suits them until the deadline, and the ranking updates.</small></label>
         </div>
+        <label class="field" id="thWrap"><span>Question world on the screen</span><select id="nfTheme"></select></label>
         <div class="grid2">
           <label class="field" id="minWrap" hidden><span id="minLbl">Quiz length (minutes)</span><input type="number" id="nfMin" min="1" max="600" value="30"></label>
           <label class="field" id="dlWrap" hidden><span>Open until (your device time)</span><input type="datetime-local" id="nfDead"></label>
@@ -237,6 +239,7 @@
       <button class="btn ghost sm" id="copyLink" type="button">Copy student link</button>
       <button class="btn ghost sm" id="xlsBtn" type="button">📊 Excel</button>
       <button class="btn ghost sm" id="keyBtn" type="button">🔑 Questions &amp; answers</button>
+      <button class="btn ghost sm hidden" id="celebBtn" type="button">🎉 Celebrate the winners</button>
       <span class="grow"></span>
       <button class="btn ghost sm" id="delBtn" type="button" style="color:var(--bad)">Delete challenge</button>
     </div>
@@ -254,6 +257,11 @@
       </div>
     </div>
     <div id="podium"></div>
+    <section class="card revpanel hidden" id="revPanel">
+      <div class="rp-head"><h2>🔁 Go back to a question</h2><p class="muted">Tap a question number. It opens on this screen and on every student's iPad, with their own answer, the correct answer and the explanation. Students can try it again for practice.</p></div>
+      <div class="rp-nums" id="rpNums"></div>
+      <div class="stage themed hidden" id="rpStage"></div>
+    </section>
     <div class="layout" id="cardsView">
       <div>
         <div class="pgrid" id="pGrid"></div>
@@ -268,11 +276,12 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<p class="foot"><span class="en">Talent Arena</span> · ساحة المواهب<br>Ajyal Al-Mawahib Schools · Dammam<br><b class="credit en">Created by Hamada Dife</b></p>
+<p class="foot"><span class="en">Talent Arena</span><br>Ajyal Al-Mawahib Schools · Dammam<br><b class="credit en">Created by Hamada Dife</b></p>
 <script src="bg.js"></script>
 <script src="common.js"></script>
 <script src="fun.js"></script>
 <script src="answers.js"></script>
+<script src="themes.js"></script>
 <script>
 (() => {
 const { rpc, $, $$, esc, mmss, longLeft, fmtDate, toast, ask, confetti } = GQ;
@@ -344,9 +353,12 @@ function modeUI(){
   const m = $('input[name=mode]:checked').value;
   $('#dlWrap').hidden = m !== 'async';
   $('#minWrap').hidden = m === 'host';
+  $('#thWrap').hidden = m !== 'host';
   $('#minLbl').textContent = m === 'async' ? 'Time per student (minutes, 0 = no limit)' : 'Quiz length (minutes)';
   if (m === 'async' && !$('#nfDead').value) { const d = new Date(Date.now() + 2*86400000); d.setHours(22,0,0,0); $('#nfDead').value = new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,16); }
 }
+$('#nfTheme').innerHTML = THEMES.LIST.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('');
+{ const lc = localStorage.getItem('ta_last_class'); if (lc) { const r = $(`input[name=cls][value="${lc}"]`); if (r) r.checked = true; } const lt = localStorage.getItem('ta_last_theme'); if (lt) $('#nfTheme').value = lt; }
 $$('input[name=mode]').forEach(r => r.onchange = modeUI); modeUI();
 const MODE_AR = { host: '🎮 Screen Challenge', live: 'Live', async: 'Any time' };
 async function loadHome(){
@@ -362,7 +374,7 @@ async function loadSessions(){
   const ss = await guard(() => rpc('ta_admin_sessions', { p_tok: tok })); if (!ss) return;
   $('#sList').innerHTML = ss.length ? ss.map(s => `<li class="srow">
      <span class="code">${s.code}</span>
-     <span class="t"><b>${esc(s.title)}</b><span class="badge ${s.mode === 'async' ? 'async' : 'live'}">${MODE_AR[s.mode]}</span> <span class="badge ${s.status}">${statusAr(s.status)}</span>
+     <span class="t"><b>${s.class_name ? `<span class="clsb">${esc(s.class_name)}</span> ` : ''}${esc(s.title)}</b><span class="badge ${s.mode === 'async' ? 'async' : 'live'}">${MODE_AR[s.mode]}</span> <span class="badge ${s.status}">${statusAr(s.status)}</span>
      <small class="muted"> ${s.players} students · ${s.finished} finished${s.deadline ? ' · until ' + esc(fmtDate(s.deadline)) : ''}</small></span>
      <button class="btn navy sm" data-open="${s.id}" type="button">Open</button></li>`).join('') : '<li class="empty">No challenges yet. Create your first one above.</li>';
   $$('[data-open]').forEach(b => b.onclick = () => openDash(b.dataset.open));
@@ -376,7 +388,9 @@ $('#newForm').onsubmit = async e => {
   if (mode === 'async') { if (!$('#nfDead').value) return $('#newErr').textContent = GQ.ERR.BAD_DEADLINE; dl = new Date($('#nfDead').value).toISOString(); }
   else if (mode === 'live' && !(min > 0)) return $('#newErr').textContent = 'Type the quiz length in minutes.';
   try {
-    const r = await rpc('ta_admin_create', { p_tok: tok, p_test: $('#nfTest').value, p_mode: mode, p_minutes: mode === 'host' || isNaN(min) ? 0 : min, p_deadline: dl, p_title: $('#nfTitle').value });
+    const cls = $('input[name=cls]:checked').value, theme = mode === 'host' ? $('#nfTheme').value : 'mix';
+    localStorage.setItem('ta_last_class', cls); localStorage.setItem('ta_last_theme', $('#nfTheme').value);
+    const r = await rpc('ta_admin_create', { p_tok: tok, p_test: $('#nfTest').value, p_mode: mode, p_minutes: mode === 'host' || isNaN(min) ? 0 : min, p_deadline: dl, p_title: $('#nfTitle').value, p_class: cls, p_theme: theme });
     toast('Challenge created ✓ Code ' + r.code, 'ok'); openDash(r.id);
   } catch (err) { if (err.code === 'AUTH') return guard(() => { throw err; }); $('#newErr').textContent = err.message; }
 };
@@ -385,7 +399,7 @@ $('#newForm').onsubmit = async e => {
 let view = 'stage', S = { key: null, revealAsked: null, ticked: -1, startsAt: 0, qLeft: null, qLeftAt: 0, lastPlayers: 0 };
 function stopPoll(){ clearTimeout(pollT); clearInterval(tickT); clearInterval(stageT); }
 async function openDash(id){
-  sid = id; D = null; S = { key: null, revealAsked: null, ticked: -1, lastPlayers: 0 }; show('vDash'); $('#joinBox').dataset.manual = '';
+  sid = id; D = null; S = { key: null, revealAsked: null, ticked: -1, lastPlayers: 0 }; show('vDash'); $('#joinBox').dataset.manual = ''; $('#stage').dataset.frame = ''; $('#rpStage').dataset.k = '';
   history.replaceState(null, '', '#s=' + id);
   await poll();
 }
@@ -413,7 +427,7 @@ function paintTimer(){
 const val = p => D.session.mode === 'host' ? (p.points || 0).toLocaleString('en') : `${p.score}/${D.total}`;
 function render(){
   const s = D.session, P = D.players, total = D.total, live = s.mode === 'live', host = s.mode === 'host';
-  $('#dTitle').textContent = s.title;
+  $('#dTitle').innerHTML = (s.class_name ? `<span class="clsb">Class ${esc(s.class_name)}</span> ` : '') + esc(s.title) + (host ? ` <span class="badge">${esc(s.theme === 'mix' ? '🎲 Mix of worlds' : THEMES.T[s.theme] ? THEMES.T[s.theme].icon + ' ' + THEMES.T[s.theme].name : '')}</span>` : '');
   $('#dMode').className = 'badge ' + (s.mode === 'async' ? 'async' : 'live'); $('#dMode').textContent = MODE_AR[s.mode] + (s.deadline ? ' until ' + fmtDate(s.deadline) : '');
   $('#dStatus').className = 'badge ' + s.status; $('#dStatus').textContent = statusAr(s.status);
   $('#dCode').textContent = s.code;
@@ -448,8 +462,10 @@ function render(){
   if (s.status === 'ended' && P.length) {
     const t = P.slice(0, 3);
     $('#podium').innerHTML = `<div class="podium">${[1,0,2].filter(i => t[i]).map(i => `<div class="pod p${i+1}">${FUN.avatar(t[i].avatar, 84)}<div class="medal">${['🥇','🥈','🥉'][i]}</div><div class="who">${esc(t[i].name)}</div><div class="pts">${val(t[i])}${!host && t[i].fsecs != null ? ' · ' + mmss(t[i].fsecs) : ''}</div><div class="bar">${i+1}</div></div>`).join('')}</div>`;
-    if (!celebrated.has(s.id)) { celebrated.add(s.id); FUN.music(null); confetti(220); FUN.sfx('win'); }
+    if (!celebrated.has(s.id)) { celebrated.add(s.id); celebrate(); }
   } else $('#podium').innerHTML = '';
+  $('#celebBtn').classList.toggle('hidden', !(s.status === 'ended' && P.length));
+  renderReview();
   // views
   const showStage = host && view === 'stage' && s.status !== 'ended' && D.host.phase !== 'lobby';
   $('#stage').classList.toggle('hidden', !showStage);
@@ -457,6 +473,61 @@ function render(){
   if (host) renderStage(); else clearInterval(stageT);
   renderCards();
 }
+function celebrate(){
+  const P = D.players, t = P.slice(0, 3); if (!t.length) return;
+  document.querySelectorAll('.celeb').forEach(x => x.remove());
+  const s = D.session, d = document.createElement('div'); d.className = 'celeb';
+  d.innerHTML = `<div class="celeb-lights"><i></i><i></i><i></i></div><div class="celeb-in">
+    <h1 class="celeb-t">🏆 Champions of the Arena</h1><div class="celeb-sub">${s.class_name ? 'Class ' + esc(s.class_name) + ' · ' : ''}${esc(s.title)}</div>
+    <div class="celeb-pod">${[1, 0, 2].filter(i => t[i]).map(i => `<div class="cp cp${i + 1}"><div class="cp-who">${FUN.avatar(t[i].avatar, i === 0 ? 150 : 112)}<div class="cp-medal">${['🥇', '🥈', '🥉'][i]}</div><div class="cp-name">${esc(t[i].name)}</div><div class="cp-pts">${val(t[i])}${s.mode === 'host' ? ' pts' : ''}</div></div><div class="cp-bar"><span>${i + 1}</span></div></div>`).join('')}</div>
+    <p class="celeb-all" id="celebAll"></p>
+    <button class="btn primary celeb-x" type="button">Continue →</button></div>`;
+  document.body.appendChild(d);
+  FUN.music(null); FUN.unlock(); FUN.sfx('drum');
+  const order = [2, 1, 0].filter(i => t[i]); let ms = 1300; const T = [];
+  order.forEach(i => {
+    if (i === 0 && order.length > 1) { T.push(setTimeout(() => FUN.sfx('drum'), ms)); ms += 1300; }
+    T.push(setTimeout(() => {
+      const el = d.querySelector('.cp' + (i + 1)); if (!el) return; el.classList.add('in');
+      if (i === 0) { FUN.sfx('fanfare'); d.classList.add('gold'); GQ.fireworks(8000); confetti(260); T.push(setTimeout(() => confetti(220), 1600)); T.push(setTimeout(() => FUN.sfx('win'), 2600));
+        $('#celebAll', d).textContent = `Well done, all ${P.length} players! 👏`; }
+      else { FUN.sfx('boom'); confetti(60); }
+    }, ms)); ms += 1700;
+  });
+  d.querySelector('.celeb-x').onclick = () => { T.forEach(clearTimeout); d.classList.add('out'); setTimeout(() => d.remove(), 400); };
+}
+$('#celebBtn').onclick = () => celebrate();
+
+// ----- review a question after the end -----
+function renderReview(){
+  const s = D.session, P = D.players, total = D.total, panel = $('#revPanel');
+  const on = s.status === 'ended' && P.length > 0;
+  panel.classList.toggle('hidden', !on); if (!on) return;
+  const rq = s.review_q;
+  $('#rpNums').innerHTML = Array.from({ length: total }, (_, i) => {
+    const got = P.filter(p => p.ans[String(i)] !== undefined), ok = got.filter(p => p.ans[String(i)] === true).length;
+    const pct = got.length ? Math.round(ok / got.length * 100) : null;
+    const col = pct == null ? '#9aa5b5' : pct >= 75 ? 'var(--ok)' : pct >= 50 ? '#e0a100' : 'var(--bad)';
+    return `<button type="button" class="rpn ${rq === i ? 'on' : ''}" data-q="${i}" style="--c:${col}"><b>${i + 1}</b><small>${pct == null ? '-' : pct + '%'}</small></button>`;
+  }).join('') + (rq != null ? `<button type="button" class="btn ghost sm" id="rpClose">✕ Close review</button>` : '');
+  $$('.rpn').forEach(b => b.onclick = () => { FUN.unlock(); FUN.sfx('pop'); control('review', +b.dataset.q); });
+  if ($('#rpClose')) $('#rpClose').onclick = () => control('review', -1);
+  const box = $('#rpStage'), R = D.review;
+  box.classList.toggle('hidden', !R);
+  if (!R) { box.dataset.k = ''; return; }
+  const k = R.q_index + ':' + R.answers.length; if (box.dataset.k === k) return;
+  const fresh = !box.dataset.k || box.dataset.k.split(':')[0] !== String(R.q_index); box.dataset.k = k;
+  const q = R.q, wrong = P.filter(p => p.ans[String(R.q_index)] === false).length, none = P.filter(p => p.ans[String(R.q_index)] === undefined).length;
+  box.innerHTML = THEMES.stage(s.theme, R.q_index, total, `<div class="sg-top"><span class="qtype">Question ${R.q_index + 1} / ${total}</span>${q.gold ? '<span class="gold">⭐ ×2</span>' : ''}<span class="grow"></span>
+      <button class="btn ghost sm" id="rpPrev" type="button" ${R.q_index === 0 ? 'disabled' : ''}>← Previous</button><button class="btn primary sm" id="rpNext" type="button" ${R.q_index + 1 >= total ? 'disabled' : ''}>Next →</button></div>
+    ${ANS.exHTML(q)}<h2 class="sg-q en">${ANS.hl(q.q)}</h2>${chartHTML(q, R)}
+    ${R.expl ? `<div class="clue big"><b>💡 Explanation</b><div>${esc(R.expl)}</div></div>` : ''}
+    <p class="rp-note">${wrong ? `${wrong} student${wrong === 1 ? '' : 's'} got this wrong` : 'Nobody got this wrong 🎉'}${none ? ` · ${none} didn't answer` : ''}. Everyone can see their own answer on their iPad now.</p>`);
+  $('#rpPrev').onclick = () => control('review', R.q_index - 1);
+  $('#rpNext').onclick = () => control('review', R.q_index + 1);
+  if (fresh) { FUN.sfx('gong'); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+}
+
 function renderCards(){
   const P = D.players, total = D.total;
   $('#pEmpty').classList.toggle('hidden', P.length > 0);
@@ -484,6 +555,12 @@ function renderCards(){
 }
 
 // ----- host stage -----
+function setStage(qi, html){
+  const st = $('#stage'), fk = qi + ':' + D.session.theme;
+  st.classList.add('themed');
+  if (st.dataset.frame !== fk) { st.innerHTML = THEMES.stage(D.session.theme, qi, D.total, ''); st.dataset.frame = fk; }
+  $('.sg-inner', st).innerHTML = html;
+}
 function renderStage(){
   const h = D.host, q = h.q, st = $('#stage'), P = D.players, total = D.total;
   const key = h.q_index + ':' + h.phase;
@@ -505,19 +582,20 @@ function renderStage(){
   const first = S.key !== key; S.key = key; st.dataset.answers = String(h.answers.length);
   if (h.phase === 'reveal') {
     if (first) { FUN.music(null); FUN.sfx('gong'); }
-    st.innerHTML = `<div class="sg-top"><span class="qtype">Question ${h.q_index + 1} / ${total}</span>${q.gold ? '<span class="gold">⭐ ×2</span>' : ''}<span class="grow"></span>
+    setStage(h.q_index, `<div class="sg-top"><span class="qtype">Question ${h.q_index + 1} / ${total}</span>${q.gold ? '<span class="gold">⭐ ×2</span>' : ''}<span class="grow"></span>
         <button class="btn primary" id="sgBoard" type="button">Leaderboard →</button></div>
       ${ANS.exHTML(q)}<h2 class="sg-q en">${ANS.hl(q.q)}</h2>${chartHTML(q, h)}
-      ${h.expl ? `<div class="clue big"><b>💡 Explanation</b><div dir="rtl">${esc(h.expl)}</div></div>` : ''}`;
+      ${h.expl ? `<div class="clue big"><b>💡 Explanation</b><div>${esc(h.expl)}</div></div>` : ''}`);
+    if (first) THEMES.burst(st, D.session.theme, h.q_index);
     $('#sgBoard').onclick = () => control('board');
   } else if (h.phase === 'board') {
     const top = P.slice(0, 5), last = h.q_index + 1 >= total;
     FUN.sfx('pop');
-    st.innerHTML = `<div class="sg-top"><h2 style="margin:0">🏆 Ranking after question ${h.q_index + 1}</h2><span class="grow"></span>
+    setStage(h.q_index, `<div class="sg-top"><h2 style="margin:0">🏆 Ranking after question ${h.q_index + 1}</h2><span class="grow"></span>
         <button class="btn primary" id="sgNext" type="button">${last ? 'Final results 🏁' : 'Next question →'}</button></div>
       <ol class="sg-board">${top.map((p, i) => `<li style="--w:${Math.max(8, (p.points || 0) / Math.max(1, top[0].points || 1) * 100)}%;animation-delay:${i * .12}s">
         <span class="r">${i+1}</span>${FUN.avatar(p.avatar, 52)}<span class="n">${esc(p.name)}</span>${p.streak >= 2 ? `<span class="fire">🔥${p.streak}</span>` : ''}<span class="bar"><i></i></span><span class="v">${(p.points||0).toLocaleString('en')}</span></li>`).join('')}</ol>
-      ${P.length > 5 ? `<p class="muted" style="text-align:center">+ ${P.length - 5} more students can see their rank on their iPads</p>` : ''}`;
+      ${P.length > 5 ? `<p class="muted" style="text-align:center">+ ${P.length - 5} more students can see their rank on their iPads</p>` : ''}`);
     $('#sgNext').onclick = () => control('next');
   }
 }
@@ -528,8 +606,9 @@ function paintQuestion(){
     const n = Math.ceil((S.startsAt - now) / 1000);
     if (S.ticked !== n) {
       S.ticked = n; FUN.sfx('tick');
-      st.innerHTML = `<div class="sg-count"><p>Question ${h.q_index + 1} of ${D.total}</p><div class="qmeta" style="justify-content:center"><span class="qtype">${FUN.TYPE_AR[q.t]}</span>${q.gold ? '<span class="gold">⭐ Gold question ×2</span>' : ''}</div>
-        ${ANS.exHTML(q)}<h2 class="sg-q en">${ANS.hl(q.q)}</h2><div class="sg-num">${n}</div></div>`;
+      const tk = THEMES.pick(D.session.theme, h.q_index), tt = THEMES.T[tk];
+      setStage(h.q_index, `<div class="sg-count"><div class="th-intro">${tt.icon} ${tt.name}</div><p>Question ${h.q_index + 1} of ${D.total}</p><div class="qmeta" style="justify-content:center"><span class="qtype">${FUN.TYPE_AR[q.t]}</span>${q.gold ? '<span class="gold">⭐ Gold question ×2</span>' : ''}</div>
+        ${ANS.exHTML(q)}<h2 class="sg-q en">${ANS.hl(q.q)}</h2><div class="sg-num">${n}</div></div>`);
     }
     return;
   }
@@ -537,14 +616,14 @@ function paintQuestion(){
   if (!S.shown) {
     S.shown = true; FUN.sfx('go'); FUN.music('think');
     const isRead = D.passage && q.s === D.sections.length - 1;
-    st.innerHTML = `<div class="sg-top"><span class="qtype">Question ${h.q_index + 1} / ${D.total} · ${FUN.TYPE_AR[q.t]}</span>${q.gold ? '<span class="gold">⭐ ×2</span>' : ''}<span class="grow"></span>
+    setStage(h.q_index, `<div class="sg-top"><span class="qtype">Question ${h.q_index + 1} / ${D.total} · ${FUN.TYPE_AR[q.t]}</span>${q.gold ? '<span class="gold">⭐ ×2</span>' : ''}<span class="grow"></span>
         <button class="btn ghost sm" id="sgAdd" type="button">+10 s</button><button class="btn navy sm" id="sgReveal" type="button">Show answer now</button></div>
       <div class="sg-main ${isRead ? 'read' : ''}">
         ${isRead ? `<div class="sg-psg en"><h3>${esc(D.passage.title)}</h3>${D.passage.paras.map((x,i) => `<p><b>${i+1}</b> ${esc(x)}</p>`).join('')}</div>` : ''}
         <div>${ANS.exHTML(q)}<div class="sg-row"><div class="sg-clock"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="bg"/><circle cx="50" cy="50" r="44" class="fg" id="sgArc"/></svg><span id="sgSec">${Math.ceil(left)}</span></div>
           <h2 class="sg-q en">${ANS.hl(q.q)}</h2>
           <div class="sg-ans"><b id="sgAns">0</b><small>answers</small></div></div>
-          ${stageOptions(q)}</div></div>`;
+          ${stageOptions(q)}</div></div>`);
     $('#sgReveal').onclick = () => control('reveal');
     $('#sgAdd').onclick = () => control('add_time', 10);
   }
@@ -606,15 +685,15 @@ $('#xlsBtn').onclick = async () => {
   catch (_) { return toast('Could not load the Excel tool. Check the internet.', 'bad'); }
   const total = D.total;
   const rows = D.players.map((p, i) => {
-    const r = { 'Rank': i + 1, 'Name': p.name, 'Score': p.score, 'Out of': total, 'Percent %': Math.round(p.score / total * 100), 'Points': p.points || 0, 'Answered': p.answered, 'Time': p.secs != null ? mmss(p.fsecs ?? p.secs) : '', 'Status': p.finished ? 'Finished' : p.started ? 'Not finished' : 'Not started' };
+    const r = { 'Rank': i + 1, 'Name': p.name, 'Class': D.session.class_name || '', 'Score': p.score, 'Out of': total, 'Percent %': Math.round(p.score / total * 100), 'Points': p.points || 0, 'Answered': p.answered, 'Time': p.secs != null ? mmss(p.fsecs ?? p.secs) : '', 'Status': p.finished ? 'Finished' : p.started ? 'Not finished' : 'Not started' };
     for (let q = 0; q < total; q++) { const a = p.ans[String(q)]; r['Q' + (q + 1)] = a === true ? '✓' : a === false ? '✗' : '-'; }
     return r;
   });
-  const ws = XLSX.utils.json_to_sheet(rows); ws['!cols'] = [{ wch: 7 }, { wch: 24 }, { wch: 7 }, { wch: 5 }, { wch: 9 }, { wch: 9 }, { wch: 11 }, { wch: 8 }, { wch: 9 }];
+  const ws = XLSX.utils.json_to_sheet(rows); ws['!cols'] = [{ wch: 7 }, { wch: 24 }, { wch: 7 }, { wch: 7 }, { wch: 5 }, { wch: 9 }, { wch: 9 }, { wch: 11 }, { wch: 8 }, { wch: 9 }];
   const wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: false }] };
   XLSX.utils.book_append_sheet(wb, ws, 'Results');
   const d = new Date().toISOString().slice(0, 10);
-  XLSX.writeFile(wb, `Talent-Arena_${D.session.code}_${d}.xlsx`);
+  XLSX.writeFile(wb, `Talent-Arena_${D.session.class_name ? D.session.class_name + '_' : ''}${D.session.code}_${d}.xlsx`);
 };
 
 // key
@@ -623,7 +702,7 @@ $('#keyBtn').onclick = async () => {
   const d = document.createElement('div'); d.className = 'modal-back';
   d.innerHTML = `<div class="modal" style="max-width:780px;max-height:88vh;overflow:auto"><h3>Questions and correct answers</h3>
     ${K.passage ? `<details><summary><b>Passage</b></summary><div class="en"><h4>${esc(K.passage.title)}</h4>${K.passage.paras.map(p => `<p>${esc(p)}</p>`).join('')}</div></details>` : ''}
-    <ol class="keylist">${K.questions.map((q, i) => `<li><span class="badge">${FUN.TYPE_AR[q.t]}</span>${q.gold ? ' <span class="badge">⭐ ×2</span>' : ''}<br>${ANS.exHTML(q)}${esc(q.q)}<div>${ANS.keyHTML(q, K.key[i])}</div><div class="muted" dir="rtl" style="text-align:right">💡 ${esc(K.expl ? K.expl[i] : '')}</div></li>`).join('')}</ol>
+    <ol class="keylist">${K.questions.map((q, i) => `<li><span class="badge">${FUN.TYPE_AR[q.t]}</span>${q.gold ? ' <span class="badge">⭐ ×2</span>' : ''}<br>${ANS.exHTML(q)}${esc(q.q)}<div>${ANS.keyHTML(q, K.key[i])}</div><div class="muted">💡 ${esc(K.expl ? K.expl[i] : '')}</div></li>`).join('')}</ol>
     <div class="modal-actions"><button class="btn ghost" data-x>Close</button></div></div>`;
   document.body.appendChild(d); d.querySelector('[data-x]').onclick = () => d.remove(); d.onclick = e => { if (e.target === d) d.remove(); };
 };

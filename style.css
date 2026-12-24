@@ -218,3 +218,141 @@ mark{background:linear-gradient(120deg,#ffe066,#ffb3d1);color:#6a0b55;font-weigh
   .typebox input{font-size:1.4rem;padding:16px}
   .buds{grid-template-columns:repeat(8,1fr)}
 }
+
+/* ===== v3: characters, worlds, celebration, review, interactive background ===== */
+.clue div{margin-top:4px}
+/* bouncy characters */
+.budbtn svg.bud{transition:transform .2s}
+.budbtn:hover svg.bud{transform:rotate(-6deg) scale(1.08)}
+.budbtn.on svg.bud,.me-bud svg.bud,#dnBud svg.bud,#hbBud svg.bud,.cp-who svg.bud,.pod svg.bud{animation:budHop 1.4s ease-in-out infinite}
+.jchip svg.bud{animation:budPop .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes budHop{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-6px) rotate(-4deg)}50%{transform:translateY(0) scaleY(.94)}75%{transform:translateY(-3px) rotate(4deg)}}
+@keyframes budPop{from{transform:scale(0) rotate(-30deg)}to{transform:none}}
+/* class picker */
+.seg{display:flex;gap:10px;flex-wrap:wrap}
+.seg label{cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg b{display:grid;place-items:center;min-width:78px;padding:10px 16px;border-radius:14px;border:3px solid var(--line);font-family:"Lexend";font-size:1.25rem;color:var(--navy);background:#fff;transition:.15s}
+.seg input:checked+b{background:linear-gradient(135deg,var(--violet),var(--magenta));color:#fff;border-color:transparent;transform:translateY(-2px);box-shadow:0 8px 18px rgba(123,47,247,.3)}
+.seg input:focus-visible+b{outline:3px solid var(--sun)}
+.clsb{display:inline-block;background:linear-gradient(135deg,var(--violet),var(--magenta));color:#fff;border-radius:999px;padding:1px 12px;font-family:"Lexend";font-size:.85em;vertical-align:middle}
+.classtag{display:inline-block;background:linear-gradient(135deg,var(--violet),var(--magenta));color:#fff;border-radius:999px;padding:3px 16px;font-weight:800;font-family:"Lexend"}
+/* interactive background */
+.fx-in{display:grid;place-items:center;width:100%;height:100%;transition:transform .08s linear;font-style:normal}
+.fx-in svg{width:100%;height:100%}
+.fx-glow{transition:translate .6s ease-out}
+.fx-spot{position:absolute;left:-160px;top:-160px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 65%);opacity:0;transition:opacity .4s;pointer-events:none}
+.fx-pop{position:fixed;z-index:60;width:0;height:0;pointer-events:none}
+.fx-pop span{position:absolute;width:26px;height:26px;margin:-13px;animation:fxPopOut .75s ease-out both}
+.fx-pop svg{width:100%;height:100%}
+@keyframes fxPopOut{from{transform:translate(0,0) scale(.3);opacity:1}to{transform:translate(var(--x),var(--y)) scale(1) rotate(200deg);opacity:0}}
+/* worlds on the stage */
+.stage.themed{position:relative;overflow:hidden;padding:0;background:#0b2b5a;isolation:isolate}
+.th-scene{position:absolute;inset:0;z-index:-1}
+.th-svg{width:100%;height:100%;display:block}
+.sg-inner{position:relative;margin:0 22px 22px;background:rgba(255,255,255,.93);border-radius:22px;padding:18px 20px;box-shadow:0 14px 40px rgba(0,0,0,.25);backdrop-filter:blur(4px)}
+.th-journey{display:flex;align-items:center;gap:14px;padding:14px 22px 12px}
+.th-name{background:rgba(0,0,0,.38);color:#fff;font-weight:800;border-radius:999px;padding:4px 14px;white-space:nowrap;font-family:"Baloo Bhaijaan 2","Lexend",sans-serif;font-size:1.05rem}
+.th-track{position:relative;flex:1;height:34px}
+.th-track::before{content:"";position:absolute;left:0;right:34px;top:50%;border-top:4px dashed rgba(255,255,255,.7)}
+.th-track i{position:absolute;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:rgba(255,255,255,.55);transform:translateX(calc(var(--k,0)*1px))}
+.th-track i.done{background:#ffd23f;box-shadow:0 0 10px #ffd23f}
+.th-track i.cur{background:#fff;width:16px;height:16px;margin:-8px}
+.th-mover{position:absolute;top:50%;transform:translate(-50%,-62%);font-size:2rem;line-height:1;transition:left 1.2s cubic-bezier(.3,1.4,.5,1);animation:thBob 1.6s ease-in-out infinite;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.th-mover svg,.th-goal svg{width:54px;height:36px;display:block}
+.th-goal{position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:1.9rem;line-height:1;animation:thGlow 1.8s ease-in-out infinite}
+@keyframes thBob{50%{transform:translate(-50%,-80%) rotate(-4deg)}}
+@keyframes thGlow{50%{filter:drop-shadow(0 0 12px #ffe27a);transform:translateY(-50%) scale(1.12)}}
+.th-intro{display:inline-block;font-family:"Baloo Bhaijaan 2","Lexend",sans-serif;font-size:2rem;font-weight:800;color:var(--navy);animation:fxPop .6s cubic-bezier(.2,1.6,.4,1) both}
+.th-pulse{animation:thPulse 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes thPulse{50%{transform:scale(1.08);opacity:.85}}
+.th-cloud{animation:thCloud 40s linear infinite}.th-cloud.slow{animation-duration:65s}
+@keyframes thCloud{from{transform:translateX(-500px)}to{transform:translateX(1800px)}}
+.th-wave{animation:thWave 6s ease-in-out infinite alternate}.th-wave.rev{animation-direction:alternate-reverse;animation-duration:8s}
+@keyframes thWave{to{transform:translateX(-200px)}}
+.th-boat{animation:thBoat 3s ease-in-out infinite}
+@keyframes thBoat{50%{transform:translate(240px,552px) rotate(3deg)}}
+.th-lid{transform-box:fill-box;transform-origin:left bottom;animation:thLid 5s ease-in-out infinite}
+@keyframes thLid{0%,70%,100%{transform:none}80%,90%{transform:rotate(-28deg)}}
+.th-sway{animation:thSway 4s ease-in-out infinite alternate}
+@keyframes thSway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.th-bubble{animation:thBub linear infinite}
+@keyframes thBub{to{transform:translateY(-950px)}}
+.th-fish{animation:thFish 16s linear infinite}.th-fish.f2{animation-duration:22s;animation-direction:reverse}
+@keyframes thFish{from{transform:translate(-150px,300px)}to{transform:translate(1750px,260px)}}
+.th-camel{animation:thCamel 30s linear infinite}
+@keyframes thCamel{from{transform:translate(-200px,610px)}to{transform:translate(1700px,610px)}}
+.th-sand{animation:thSand 6s linear infinite}
+@keyframes thSand{to{transform:translate(400px,-60px);opacity:0}}
+.th-tw{animation:thTw 2.4s ease-in-out infinite}
+@keyframes thTw{50%{opacity:.2}}
+.th-float{animation:thFloat 9s ease-in-out infinite alternate}
+@keyframes thFloat{to{transform:translate(-30px,24px)}}
+.th-shoot{animation:thShoot 7s ease-in infinite}
+@keyframes thShoot{0%{transform:translate(200px,60px);opacity:0}5%{opacity:1}20%,100%{transform:translate(1200px,460px);opacity:0}}
+.th-leaf{animation:thLeaf 12s linear infinite}
+@keyframes thLeaf{to{transform:translate(160px,980px) rotate(360deg)}}
+.th-burst{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}
+.th-burst span{position:absolute;bottom:-60px;line-height:1;animation:thRise 2.6s cubic-bezier(.2,.7,.4,1) both}
+@keyframes thRise{0%{transform:translateY(0) scale(.4);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),-115vh) scale(1.1) rotate(25deg);opacity:0}}
+#vHost{position:relative}
+/* the student's iPad takes the world's colours */
+.th-mini{position:fixed;inset:0;z-index:-1;opacity:.9;pointer-events:none}
+.th-mini .th-svg{width:100%;height:100%}
+body[data-theme]:not([data-theme=""]) .fx-bg{opacity:.25}
+/* podium rises one by one */
+.podium.rise .pod{animation:podUp .7s cubic-bezier(.2,1.4,.4,1) both}
+.podium.rise .pod.p3{animation-delay:.2s}.podium.rise .pod.p2{animation-delay:.7s}.podium.rise .pod.p1{animation-delay:1.2s}
+@keyframes podUp{from{transform:translateY(80px);opacity:0}to{transform:none;opacity:1}}
+#dnHead.champ{background:linear-gradient(90deg,#ffd23f,#ff8a3d,#ff5d9e,#ffd23f);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3s linear infinite;font-size:clamp(1.6rem,6vw,2.4rem)}
+@keyframes shine{to{background-position:300% 0}}
+/* cinematic celebration (teacher screen) */
+.celeb{position:fixed;inset:0;z-index:90;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 30%,#3a1585,#12063a 70%);animation:fade .4s;transition:opacity .4s}
+.celeb.out{opacity:0}
+.celeb.gold{background:radial-gradient(circle at 50% 30%,#6a2bd6,#1c0a52 70%)}
+.celeb-lights i{position:absolute;top:-10%;width:30vw;height:130%;background:linear-gradient(rgba(255,240,180,.35),transparent 80%);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);transform-origin:top center;animation:beam 4s ease-in-out infinite alternate;mix-blend-mode:screen}
+.celeb-lights i:nth-child(1){left:5%;--r:18deg}.celeb-lights i:nth-child(2){left:35%;animation-delay:-1.3s;--r:-8deg}.celeb-lights i:nth-child(3){left:65%;animation-delay:-2.6s;--r:-20deg}
+@keyframes beam{from{transform:rotate(var(--r))}to{transform:rotate(calc(var(--r) * -1))}}
+.celeb-in{position:relative;text-align:center;color:#fff;width:min(1100px,94vw)}
+.celeb-t{font-size:clamp(2rem,5vw,3.6rem);margin:0;color:#ffd23f;text-shadow:0 6px 0 rgba(0,0,0,.25);animation:fxPop .7s cubic-bezier(.2,1.6,.4,1) both}
+.celeb-sub{font-weight:700;opacity:.85;font-size:1.2rem;margin-bottom:10px}
+.celeb-pod{display:flex;align-items:flex-end;justify-content:center;gap:clamp(10px,3vw,34px);min-height:56vh}
+.cp{width:clamp(150px,24vw,260px);display:flex;flex-direction:column;align-items:center}
+.cp-who{opacity:0;transform:translateY(-60px) scale(.6);transition:all .7s cubic-bezier(.2,1.6,.4,1)}
+.cp.in .cp-who{opacity:1;transform:none}
+.cp-medal{font-size:3.4rem;line-height:1;margin-top:-10px}
+.cp-name{font-family:"Baloo Bhaijaan 2","Lexend",sans-serif;font-weight:800;font-size:clamp(1.3rem,2.4vw,2rem);word-break:break-word}
+.cp-pts{font-family:"Lexend";font-weight:700;opacity:.85}
+.cp-bar{width:100%;height:0;border-radius:18px 18px 0 0;display:grid;place-items:start center;padding-top:14px;font-family:"Lexend";font-size:3.4rem;font-weight:800;color:rgba(255,255,255,.9);transition:height .9s cubic-bezier(.2,1.2,.4,1);overflow:hidden;margin-top:10px}
+.cp1 .cp-bar{background:linear-gradient(#ffe27a,#d9a514)}.cp2 .cp-bar{background:linear-gradient(#e2e8f0,#9aa5b5)}.cp3 .cp-bar{background:linear-gradient(#f0c39a,#c8783a)}
+.cp1.in .cp-bar{height:34vh}.cp2.in .cp-bar{height:24vh}.cp3.in .cp-bar{height:17vh}
+.cp1.in .cp-who{filter:drop-shadow(0 0 24px rgba(255,214,80,.8))}
+.celeb-all{font-weight:800;font-size:1.3rem;min-height:1.6em;margin:14px 0 6px}
+.celeb-x{font-size:1.15rem}
+/* review a question */
+.revpanel h2{margin:0}
+.rp-nums{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.rpn{border:0;border-radius:14px;width:64px;padding:8px 0;background:var(--c);color:#fff;display:flex;flex-direction:column;align-items:center;line-height:1.1;box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .12s}
+.rpn b{font-family:"Lexend";font-size:1.5rem}.rpn small{font-weight:700;opacity:.9}
+.rpn:hover{transform:translateY(-2px)}.rpn.on{outline:4px solid var(--navy);transform:scale(1.08)}
+#rpStage{min-height:0;margin-top:14px}
+.rp-note{text-align:center;font-weight:800;color:var(--navy);margin:12px 0 0}
+.review .rv-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.rv-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+@media (max-width:560px){.rv-grid{grid-template-columns:1fr}}
+.rv-box{border-radius:16px;padding:12px;border:3px solid var(--line);background:#fff}
+.rv-box.ok{border-color:#bfe6c9;background:#f1fbf3}.rv-box.bad{border-color:#f6c2c2;background:#fff4f4}.rv-box.none{background:#f6f8fc}
+.rv-box>b{display:block;margin-bottom:6px}
+.rv-a{font-weight:800;font-size:1.15rem;border-radius:12px;padding:8px 12px}
+.rv-a.ok{background:var(--ok-bg);color:var(--ok)}.rv-a.bad{background:var(--bad-bg);color:var(--bad);text-decoration:line-through}
+.rv-try{margin-top:14px;border-top:2px dashed var(--line);padding-top:10px}
+.rv-try h3{margin:0}
+.myq{border:2px solid var(--line);border-radius:14px;margin:8px 0;background:#fff}
+.myq summary{display:flex;gap:10px;align-items:center;padding:10px 12px;cursor:pointer;list-style:none}
+.myq summary::-webkit-details-marker{display:none}
+.mq-n{width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.mq-q{flex:1;font-weight:600;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mq-s{font-weight:900;font-size:1.3rem}
+.myq.ok .mq-s{color:var(--ok)}.myq.bad .mq-s{color:var(--bad)}.myq.bad{border-color:#f6c2c2}
+.mq-body{padding:0 12px 12px}
+@media (prefers-reduced-motion:reduce){.th-svg *,.th-mover,.th-goal,.celeb-lights i,svg.bud{animation:none!important}}

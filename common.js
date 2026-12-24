@@ -100,6 +100,26 @@ const GQ = (() => {
     })();
   }
 
+  // fireworks (canvas, original)
+  function fireworks(ms = 6000) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const c = document.createElement('canvas');
+    c.className = 'confetti fw'; document.body.appendChild(c);
+    const x = c.getContext('2d'); const W = c.width = innerWidth, H = c.height = innerHeight;
+    const cols = ['#ffd23f', '#ff5d9e', '#5ef2e0', '#7b2ff7', '#ff8a3d', '#3ecf6e', '#ffffff'];
+    const sparks = [], rockets = []; const end = Date.now() + ms; let last = 0;
+    function launch() { rockets.push({ x: W * (.15 + Math.random() * .7), y: H, vy: -(H * .011 + Math.random() * 4), ty: H * (.12 + Math.random() * .35), c: cols[Math.random() * cols.length | 0] }); }
+    (function tick(t) {
+      x.globalCompositeOperation = 'destination-out'; x.fillStyle = 'rgba(0,0,0,.22)'; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'lighter';
+      if (Date.now() < end && t - last > 320) { last = t; launch(); if (Math.random() < .5) launch(); }
+      for (let i = rockets.length - 1; i >= 0; i--) { const r = rockets[i]; r.y += r.vy; x.fillStyle = r.c; x.beginPath(); x.arc(r.x, r.y, 3, 0, 7); x.fill();
+        if (r.y <= r.ty) { rockets.splice(i, 1); const n = 60 + Math.random() * 40 | 0; for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2, s = 2 + Math.random() * 4.5; sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: 60 + Math.random() * 30, c: Math.random() < .7 ? r.c : cols[Math.random() * cols.length | 0] }); } } }
+      for (let i = sparks.length - 1; i >= 0; i--) { const p = sparks[i]; p.x += p.vx; p.y += p.vy; p.vy += .06; p.vx *= .985; p.l--; x.globalAlpha = Math.max(0, p.l / 90); x.fillStyle = p.c; x.beginPath(); x.arc(p.x, p.y, 2.4, 0, 7); x.fill(); if (p.l <= 0) sparks.splice(i, 1); }
+      x.globalAlpha = 1;
+      if (Date.now() < end || sparks.length || rockets.length) requestAnimationFrame(tick); else c.remove();
+    })(0);
+  }
+
   // "how to play" card (shown on the join and result screens)
   function renderChannel(el) {
     el.innerHTML = `
@@ -115,5 +135,5 @@ const GQ = (() => {
       </section>`;
   }
 
-  return { rpc, $, $$, esc, mmss, longLeft, fmtDate, toast, ask, confetti, renderChannel, ERR };
+  return { rpc, $, $$, esc, mmss, longLeft, fmtDate, toast, ask, confetti, fireworks, renderChannel, ERR };
 })();

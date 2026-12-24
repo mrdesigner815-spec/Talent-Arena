@@ -45,5 +45,21 @@ const ANS = (() => {
     if (q.t === 'order') return `<ol class="keyorder en">${key.map(i => `<li>${esc(q.items[i])}</li>`).join('')}</ol>`;
     return '';
   }
-  return { render, lock, unlock, mark, keyHTML, hl, exHTML };
+  // what a student picked, as text
+  function ansText(q, a) {
+    if (a == null) return '';
+    if (q.t === 'mcq' || q.t === 'tf') return q.c[a] ?? '';
+    if (q.t === 'type') return String(a);
+    if (q.t === 'order' && Array.isArray(a)) return a.map(i => q.items[i]).join(' ');
+    return '';
+  }
+  // practice check (no score)
+  const norm = v => String(v ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+  function check(q, key, v) {
+    if (q.t === 'mcq' || q.t === 'tf') return v === key;
+    if (q.t === 'type') return (Array.isArray(key) ? key : [key]).some(k => norm(k) === norm(v));
+    if (q.t === 'order') return JSON.stringify(v) === JSON.stringify(key);
+    return false;
+  }
+  return { render, lock, unlock, mark, keyHTML, hl, exHTML, ansText, check };
 })();

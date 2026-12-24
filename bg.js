@@ -37,6 +37,47 @@
   document.body.prepend(bg);
   document.body.classList.add('fx');
 
+  // ---- interactive layer: shapes dodge your finger, taps make bursts, the light follows you ----
+  if (!reduce) {
+    const shapes = [...bg.querySelectorAll('.fx-s')];
+    shapes.forEach(el => { const w = document.createElement('i'); w.className = 'fx-in'; while (el.firstChild) w.appendChild(el.firstChild); el.appendChild(w); el._o = { x: 0, y: 0 }; });
+    const g1 = bg.querySelector('.g1'), g2 = bg.querySelector('.g2');
+    let px = -9999, py = -9999, raf = 0, active = 0;
+    const spot = document.createElement('div'); spot.className = 'fx-spot'; bg.appendChild(spot);
+    function frame() {
+      raf = 0;
+      shapes.forEach(el => {
+        const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const dx = cx - px, dy = cy - py, d = Math.hypot(dx, dy), R = 170;
+        const o = el._o, tx = d < R ? dx / (d || 1) * (R - d) * .9 : 0, ty = d < R ? dy / (d || 1) * (R - d) * .9 : 0;
+        o.x += (tx - o.x) * .18; o.y += (ty - o.y) * .18;
+        el.firstChild.style.transform = `translate(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px) scale(${d < R ? 1.25 : 1})`;
+      });
+      if (--active > 0) raf = requestAnimationFrame(frame);
+    }
+    const kick = () => { active = 40; if (!raf) raf = requestAnimationFrame(frame); };
+    addEventListener('pointermove', e => {
+      px = e.clientX; py = e.clientY; kick();
+      const fx = (px / innerWidth - .5), fy = (py / innerHeight - .5);
+      g1.style.translate = `${fx * -60}px ${fy * -60}px`; g2.style.translate = `${fx * 50}px ${fy * 50}px`;
+      spot.style.transform = `translate(${px}px,${py}px)`; spot.style.opacity = 1;
+    }, { passive: true });
+    addEventListener('pointerleave', () => { px = py = -9999; spot.style.opacity = 0; kick(); });
+    // tap on empty space: a little burst of shapes
+    const busyTags = /^(BUTTON|A|INPUT|SELECT|TEXTAREA|LABEL|SUMMARY|OPTION)$/;
+    addEventListener('pointerdown', e => {
+      let t = e.target; for (let k = 0; t && k < 6; k++, t = t.parentElement) if (busyTags.test(t.tagName) || (t.classList && (t.classList.contains('tile') || t.classList.contains('oitem') || t.classList.contains('budbtn')))) return;
+      const b = document.createElement('div'); b.className = 'fx-pop'; b.style.left = e.clientX + 'px'; b.style.top = e.clientY + 'px';
+      let h = '';
+      for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + Math.random() * .4, d = 50 + Math.random() * 60; h += `<span style="--x:${(Math.cos(a) * d).toFixed(0)}px;--y:${(Math.sin(a) * d).toFixed(0)}px">${svg(KINDS[i % KINDS.length], COLS[i % COLS.length])}</span>`; }
+      b.innerHTML = h; document.body.appendChild(b); setTimeout(() => b.remove(), 800);
+      if (window.FUN && FUN.sfx && !/admin/.test(location.pathname)) FUN.sfx('pop');
+      px = e.clientX; py = e.clientY; kick();
+    }, { passive: true });
+    // tilt the light with the iPad
+    addEventListener('deviceorientation', e => { if (e.gamma == null) return; g1.style.translate = `${e.gamma * -1.5}px ${(e.beta - 45) * -1.2}px`; g2.style.translate = `${e.gamma * 1.2}px ${(e.beta - 45) * 1}px`; }, { passive: true });
+  }
+
   // ---- opening splash (once per visit) ----
   const KEY = 'ta_splash_' + location.pathname;
   let seen = false;
@@ -53,7 +94,7 @@
   }
   sp.innerHTML = `<div class="fx-sp-in">${burst}
     <div class="fx-logo"><img src="assets/emblem.svg" alt="" width="150" height="150"></div>
-    <div class="fx-title">Talent <span>Arena</span></div><div class="fx-ar">ساحة المواهب</div>
+    <div class="fx-title">Talent <span>Arena</span></div>
     <div class="fx-tag">DISCOVER · THINK · SHINE</div>
     <div class="fx-tiles">${COLS.slice(0, 4).map((c, i) => `<i style="background:${c};animation-delay:${.9 + i * .08}s">${svg(KINDS[i], '#fff')}</i>`).join('')}</div>
   </div>`;
