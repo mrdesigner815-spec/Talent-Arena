@@ -151,6 +151,36 @@
 .pod svg.bud{display:block;margin:0 auto 4px}
 .stage .disc{max-width:1100px;margin:0 auto 14px}.stage .disc p{font-size:1.8rem}.sg-count .disc p{font-size:1.6rem}
 .keylist .disc p{font-size:1rem}
+
+.stage{position:relative}
+.sg-bomb{position:relative;width:120px;height:120px}
+.sg-bomb svg{width:100%;height:100%;overflow:visible}
+.sg-bomb .num{position:absolute;left:0;right:0;top:57%;text-align:center;font-family:"Lexend";font-size:2.3rem;font-weight:800;color:#fff;transform:translate(-3%,-50%)}
+.sg-bomb.low{animation:bshake .25s infinite}
+.sg-bomb.low .num{color:#ffd34d}
+.sg-bomb .spark{transform-box:fill-box;transform-origin:center;animation:spark .16s infinite alternate}
+@keyframes bshake{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-3px,1px) rotate(-5deg)}75%{transform:translate(3px,-1px) rotate(5deg)}}
+@keyframes spark{from{transform:scale(.6)}to{transform:scale(1.3)}}
+.sg-main.read .sg-bomb{width:90px;height:90px}
+.hurry{text-align:center;font-family:"Lexend";font-weight:900;font-size:1.5rem;color:#e5484d;min-height:2rem;animation:pulse .5s ease-in-out infinite}
+.boom-fx{position:absolute;inset:0;z-index:40;display:grid;place-items:center;pointer-events:none;overflow:hidden;border-radius:22px}
+.boom-fx .flash{position:absolute;inset:-20%;background:radial-gradient(circle,#fff 0,#ffd34d 22%,#ff6b2c 42%,rgba(255,60,30,0) 68%);animation:flash 1.3s ease-out forwards}
+.boom-fx .word{position:relative;font-family:"Lexend";font-weight:900;font-size:clamp(3.2rem,10vw,8rem);line-height:1;color:#fff;text-shadow:4px 4px 0 #e5484d,9px 9px 0 #22203a;animation:boomword 1.3s cubic-bezier(.2,1.6,.4,1) forwards;text-align:center}
+.boom-fx .word small{display:block;font-size:.3em;margin-top:10px;text-shadow:none;color:#22203a}
+.boom-fx i{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;background:var(--pc);animation:shard 1.1s ease-out forwards}
+@keyframes flash{0%{opacity:0;transform:scale(.2)}15%{opacity:1}100%{opacity:0;transform:scale(1.6)}}
+@keyframes boomword{0%{transform:scale(.1) rotate(-14deg);opacity:0}40%{transform:scale(1.15) rotate(3deg);opacity:1}85%{opacity:1}100%{transform:scale(1);opacity:.0}}
+@keyframes shard{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.lead-cheer{text-align:center;margin:6px 0 4px;font-family:"Lexend";font-weight:900;font-size:clamp(1.4rem,3.2vw,2.4rem);color:#7c4dff;animation:pulse 1s ease-in-out infinite}
+.lead-cheer .nm{color:#e2a400}
+.lead-cheer small{display:block;font-size:.5em;color:var(--muted);font-weight:800}
+.sg-board li.lead{background:linear-gradient(90deg,#fff6d6,#ffe39a);box-shadow:0 0 0 3px #e2b007,0 0 24px #ffd34d;animation:slidein .5s both,lglow 1.1s ease-in-out infinite alternate}
+@keyframes lglow{to{box-shadow:0 0 0 3px #e2b007,0 0 44px #ffb800}}
+.sg-board li.lead .n::after{content:" 👑"}
+.next-bar{max-width:900px;margin:10px auto 0;display:flex;align-items:center;gap:12px;font-weight:800;color:var(--navy)}
+.next-bar .trk{flex:1;height:12px;border-radius:99px;background:#e6ebf3;overflow:hidden}
+.next-bar .trk i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#7c4dff,#e8457c);transform-origin:left;transition:transform .2s linear}
 </style>
 </head>
 <body>
@@ -592,6 +622,7 @@ function setStage(qi, html){
 function renderStage(){
   const h = D.host, q = h.q, st = $('#stage'), P = D.players, total = D.total;
   const key = h.q_index + ':' + h.phase;
+  if (h.phase !== 'board') stopBoardTimer();
   if (h.phase === 'lobby' || D.session.status === 'ended') { clearInterval(stageT); return; }
   if (h.phase === 'question') {
     S.startsAt = Date.now() + Math.max(0, h.starts_in || 0) * 1000;
@@ -617,16 +648,40 @@ function renderStage(){
     if (first) THEMES.burst(st, D.session.theme, h.q_index);
     $('#sgBoard').onclick = () => control('board');
   } else if (h.phase === 'board') {
-    const top = P.slice(0, 5), last = h.q_index + 1 >= total;
-    FUN.sfx('pop');
+    const top = P.slice(0, 5), last = h.q_index + 1 >= total, ld = top[0], hasLead = ld && (ld.points || 0) > 0;
+    const newLead = hasLead && S.lastLeader && S.lastLeader !== ld.id;
+    const cheer = hasLead ? `<div class="lead-cheer">🎉 ${newLead ? 'New leader: ' : ''}<span class="nm">${esc(ld.name)}</span> ${newLead ? '🎉' : CHEERS[h.q_index % CHEERS.length] + ' 🎉'}<small>${(ld.points || 0).toLocaleString('en')} points · ${FUN.avatarName(ld.avatar)}</small></div>` : '';
+    if (hasLead) S.lastLeader = ld.id;
     setStage(h.q_index, `<div class="sg-top"><h2 style="margin:0">🏆 Ranking after question ${h.q_index + 1}</h2><span class="grow"></span>
         <button class="btn primary" id="sgNext" type="button">${last ? 'Final results 🏁' : 'Next question →'}</button></div>
-      <ol class="sg-board">${top.map((p, i) => `<li style="--w:${Math.max(8, (p.points || 0) / Math.max(1, top[0].points || 1) * 100)}%;animation-delay:${i * .12}s">
+      ${cheer}<ol class="sg-board">${top.map((p, i) => `<li class="${i === 0 && hasLead ? 'lead' : ''}" style="--w:${Math.max(8, (p.points || 0) / Math.max(1, top[0].points || 1) * 100)}%;animation-delay:${i * .12}s">
         <span class="r">${i+1}</span>${FUN.avatar(p.avatar, 52)}<span class="n">${esc(p.name)}</span>${p.streak >= 2 ? `<span class="fire">🔥${p.streak}</span>` : ''}<span class="bar"><i></i></span><span class="v">${(p.points||0).toLocaleString('en')}</span></li>`).join('')}</ol>
-      ${P.length > 5 ? `<p class="muted" style="text-align:center">+ ${P.length - 5} more students can see their rank on their iPads</p>` : ''}`);
-    $('#sgNext').onclick = () => control('next');
+      ${P.length > 5 ? `<p class="muted" style="text-align:center">+ ${P.length - 5} more students can see their rank on their iPads</p>` : ''}
+      <div class="next-bar" id="sgNextWrap"><span>${last ? 'Final results' : 'Next question'} in <b id="sgNextSec">20</b> s</span><span class="trk"><i id="sgNextBar"></i></span><button class="btn ghost sm" id="sgStay" type="button">⏸ Stay here</button></div>`);
+    $('#sgNext').onclick = () => { stopBoardTimer(); control('next'); };
+    if (hasLead) { FUN.sfx('fanfare'); confetti(170); setTimeout(() => FUN.sfx('win'), 1500); } else FUN.sfx('pop');
+    stopBoardTimer();
+    let until = Date.now() + 20000, prev = Date.now();
+    const boardKey = key;
+    const tickBoard = () => {
+      const now = Date.now(); if (D.session.status === 'paused') until += now - prev; prev = now;
+      const l = Math.max(0, until - now), bar = $('#sgNextBar'), sec = $('#sgNextSec');
+      if (bar) bar.style.transform = `scaleX(${l / 20000})`; if (sec) sec.textContent = Math.ceil(l / 1000);
+      if (l <= 0) { stopBoardTimer(); if (D.host.phase === 'board' && S.key === boardKey) control('next'); }
+    };
+    S.boardT = setInterval(tickBoard, 200); tickBoard();
+    $('#sgStay').onclick = () => { stopBoardTimer(); const w = $('#sgNextWrap'); if (w) w.innerHTML = '<span class="muted">⏸ Staying on the leaderboard. Press Next when you are ready.</span>'; };
   }
 }
+
+function boomFX(){
+  const st = $('#stage'); if (!st) return;
+  const d = document.createElement('div'); d.className = 'boom-fx';
+  d.innerHTML = `<div class="flash"></div>${Array.from({ length: 26 }, (_, i) => { const a = i / 26 * Math.PI * 2, r = 220 + (i * 37 % 200); return `<i style="--pc:${['#ffd34d', '#ff6b2c', '#e5484d', '#ffffff', '#7c4dff'][i % 5]};--dx:${Math.round(Math.cos(a) * r)}px;--dy:${Math.round(Math.sin(a) * r)}px"></i>`; }).join('')}<div class="word">BOOM!<small>⏰ Time's up!</small></div>`;
+  st.appendChild(d); FUN.sfx('boom'); setTimeout(() => FUN.sfx('bad'), 250); setTimeout(() => d.remove(), 1900);
+}
+const CHEERS = ['is leading the arena!', 'is on fire!', 'is unstoppable!', 'keeps the crown!', 'is the champion so far!', 'is a superstar!'];
+function stopBoardTimer(){ if (S.boardT) { clearInterval(S.boardT); S.boardT = null; } }
 function paintQuestion(){
   const h = D.host, q = h.q, st = $('#stage'), now = Date.now();
   if (!q) return;
@@ -648,19 +703,23 @@ function paintQuestion(){
         <button class="btn ghost sm" id="sgAdd" type="button">+10 s</button><button class="btn navy sm" id="sgReveal" type="button">Show answer now</button></div>
       <div class="sg-main ${isRead ? 'read' : ''}">
         ${isRead ? `<div class="sg-psg en"><h3>${esc(D.passage.title)}</h3>${D.passage.paras.map((x,i) => `<p><b>${i+1}</b> ${esc(x)}</p>`).join('')}</div>` : ''}
-        <div>${ANS.exHTML(q)}<div class="sg-row"><div class="sg-clock"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="bg"/><circle cx="50" cy="50" r="44" class="fg" id="sgArc"/></svg><span id="sgSec">${Math.ceil(left)}</span></div>
+        <div>${ANS.exHTML(q)}<div class="sg-row"><div class="sg-bomb" id="sgBomb"><svg viewBox="0 0 120 120" aria-hidden="true"><path id="sgFuse" d="M80 32 Q90 10 112 12" fill="none" stroke="#c9a063" stroke-width="5" stroke-linecap="round"/><rect x="66" y="27" width="20" height="14" rx="3" transform="rotate(35 76 34)" fill="#4a4f66"/><circle cx="56" cy="70" r="42" fill="#22203a"/><ellipse cx="38" cy="52" rx="11" ry="6" fill="#fff" opacity=".22" transform="rotate(-38 38 52)"/><g id="sgSparkPos" transform="translate(112 12)"><g class="spark"><circle r="8" fill="#ff8a00"/><circle r="5" fill="#ffd34d"/><circle r="2.2" fill="#fff"/></g></g></svg><span class="num" id="sgSec">${Math.ceil(left)}</span></div>
           <h2 class="sg-q en">${ANS.hl(q.q)}</h2>
           <div class="sg-ans"><b id="sgAns">0</b><small>answers</small></div></div>
-          ${stageOptions(q)}</div></div>`);
+          ${stageOptions(q)}<div class="hurry" id="sgHurry"></div></div></div>`);
     $('#sgReveal').onclick = () => control('reveal');
     $('#sgAdd').onclick = () => control('add_time', 10);
   }
-  const arc = $('#sgArc'); if (arc) { const c = 2 * Math.PI * 44; arc.style.strokeDasharray = c; arc.style.strokeDashoffset = c * (1 - left / T); }
+  const fuse = $('#sgFuse');
+  if (fuse) { const L = fuse.getTotalLength(), f = Math.max(0, Math.min(1, left / T)), pt = fuse.getPointAtLength(f * L);
+    fuse.style.strokeDasharray = `${f * L} ${L}`; const sp = $('#sgSparkPos'); if (sp) { sp.setAttribute('transform', `translate(${pt.x} ${pt.y})`); sp.style.display = left > 0 ? '' : 'none'; } }
   const sec = $('#sgSec'); if (sec) { const n = Math.ceil(left); if (sec.textContent !== String(n) && n <= 5 && n > 0) FUN.sfx('tick'); sec.textContent = n; }
+  const bomb = $('#sgBomb'); if (bomb) bomb.classList.toggle('low', left > 0 && left <= 5);
+  const hu = $('#sgHurry'); if (hu) { const t = left > 0 && left <= 5 ? '⚡ Hurry up! ⚡' : left > 0 && left <= 10 ? '🔥 Think fast!' : ''; if (hu.textContent !== t) hu.textContent = t; }
   const a = $('#sgAns'); if (a) a.textContent = S.answered;
   // auto reveal: time up, or everyone who joined has answered
   const allIn = S.players > 0 && S.answered >= S.players;
-  if ((left <= 0 || allIn) && S.revealAsked !== S.key) { S.revealAsked = S.key; FUN.music(null); setTimeout(() => control('reveal'), allIn ? 700 : 300); }
+  if ((left <= 0 || allIn) && S.revealAsked !== S.key) { S.revealAsked = S.key; FUN.music(null); if (!allIn) boomFX(); setTimeout(() => control('reveal'), allIn ? 700 : 1500); }
 }
 function stageOptions(q){
   if (q.t === 'mcq' || q.t === 'tf') return `<div class="tiles big ${q.t === 'tf' ? 'two' : ''}">${q.c.map((c, i) => { const t = FUN.tile(q, i); return `<div class="tile static" style="--tc:${t.color}"><span class="shp">${t.shape}</span><span class="tt en">${esc(c)}</span></div>`; }).join('')}</div>`;
