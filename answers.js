@@ -3,7 +3,8 @@ const ANS = (() => {
   const esc = GQ.esc;
   const hl = s => esc(s).replace(/\[\[(.+?)\]\]/g, '<mark>$1</mark>').replace(/\b([A-Z]{3,})\b/g, '<b>$1</b>');
   // guided-discovery examples box ("Look & notice")
-  const exHTML = q => q && q.ex && q.ex.length ? `<div class="disc"><div class="disc-h"><span>🔍</span> Look &amp; notice <small>Look at the coloured word</small></div>${q.ex.map(e => `<p class="en">${hl(e)}</p>`).join('')}</div>` : '';
+  const picHTML = q => q && q.pic ? `<div class="qpic" aria-hidden="true">${q.pic === 'svg' ? '<svg viewBox="0 0 120 120" width="1em" height="1em"><rect x="10" y="8" width="100" height="104" rx="10" fill="#d9dee6" stroke="#6b7280" stroke-width="4"/><rect x="10" y="8" width="100" height="24" rx="10" fill="#9aa5b5"/><circle cx="30" cy="20" r="6" fill="#374151"/><circle cx="50" cy="20" r="6" fill="#374151"/><circle cx="90" cy="20" r="6" fill="#374151"/><rect x="22" y="42" width="76" height="56" rx="6" fill="#374151"/><rect x="30" y="50" width="60" height="40" rx="4" fill="#f59e0b"/><rect x="38" y="66" width="44" height="14" rx="5" fill="#b45309"/></svg>' : esc(q.pic)}</div>` : '';
+  const exHTML = q => picHTML(q) + (q && q.ex && q.ex.length ? `<div class="disc"><div class="disc-h"><span>🔍</span> Look &amp; notice <small>Look at the coloured word</small></div>${q.ex.map(e => `<p class="en">${hl(e)}</p>`).join('')}</div>` : '');
   function render(el, q, opt = {}) {
     el.innerHTML = ''; el.className = 'ans ans-' + q.t + (opt.locked ? ' locked' : '');
     if (q.t === 'mcq' || q.t === 'tf') {
