@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>لوحة المعلم | Talent Arena</title>
+<title>Teacher Dashboard | Talent Arena</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#1b2f6e">
 <link rel="icon" href="assets/emblem.svg" type="image/svg+xml">
@@ -64,7 +64,7 @@
 .joinbox{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;background:linear-gradient(135deg,var(--violet),var(--navy-2) 55%,var(--magenta));color:#fff;border-radius:24px;padding:22px;margin:10px 0}
 .joinbox .qr{background:#fff;border-radius:18px;padding:12px;width:280px;height:280px}
 .joinbox .qr svg,.joinbox .qr img{width:100%;height:100%}
-.joinbox .bigcode{font-family:"Lexend";font-size:3.4rem;font-weight:800;letter-spacing:.18em;direction:ltr;text-align:right;line-height:1.1}
+.joinbox .bigcode{font-family:"Lexend";font-size:3.4rem;font-weight:800;letter-spacing:.18em;direction:ltr;text-align:left;line-height:1.1}
 .joinbox a{color:#ffe28a;word-break:break-all;direction:ltr;display:inline-block}
 @media (max-width:640px){.joinbox{grid-template-columns:1fr;text-align:center}.joinbox .qr{margin:auto}.joinbox .bigcode{text-align:center}}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -132,6 +132,7 @@
 .chart .opt{font-size:.95rem;font-weight:700;text-align:center;min-height:2.6em}
 .clue{background:#fff8e1;border:2px solid #ffe08a;border-radius:16px;padding:12px 16px;color:#5c4400;font-weight:600}
 .clue.big{font-size:1.2rem;max-width:1000px;margin:0 auto}
+.clue [dir=rtl]{text-align:right;font-family:"Cairo",sans-serif;margin-top:4px}
 .sg-key{display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:800;margin:10px 0}
 .typed{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}
 .typed span{padding:6px 14px;border-radius:999px;font-weight:700}
@@ -157,21 +158,21 @@
 <div class="wrap wide">
   <header class="top"><a class="brand" href="admin.html" aria-label="Talent Arena: ساحة المواهب"><img src="assets/emblem.svg" alt="" width="44" height="44"><span><b class="en">Talent <i>Arena</i></b><small>ساحة المواهب</small></span></a>
     <div id="acct" class="hidden" style="display:flex;gap:8px">
-      <button class="sound" id="snd" type="button" aria-label="الصوت">🔊</button>
-      <button class="btn ghost sm" id="pwBtn" type="button">تغيير كلمة المرور</button>
-      <button class="btn ghost sm" id="outBtn" type="button">خروج</button>
+      <button class="sound" id="snd" type="button" aria-label="Sound">🔊</button>
+      <button class="btn ghost sm" id="pwBtn" type="button">Change password</button>
+      <button class="btn ghost sm" id="outBtn" type="button">Log out</button>
     </div>
   </header>
 
   <!-- SETUP -->
   <section id="vSetup" class="card auth hidden">
     <div class="lock" aria-hidden="true">🔐</div>
-    <h1>أنشئ كلمة مرور الأدمن</h1>
-    <p class="muted" style="text-align:center">هذه أول مرة. اختر كلمة مرور خاصة بك، وبها فقط تتحكم في الاختبارات. لا تشاركها مع أحد.</p>
+    <h1>Create the teacher password</h1>
+    <p class="muted" style="text-align:center">This is the first time. Choose your own password. Only this password controls the quizzes, so keep it to yourself.</p>
     <form id="setupForm">
-      <label class="field"><span>كلمة المرور (6 أحرف أو أكثر)</span><input type="password" id="sp1" autocomplete="new-password" minlength="6" required></label>
-      <label class="field"><span>أعد كتابتها</span><input type="password" id="sp2" autocomplete="new-password" minlength="6" required></label>
-      <button class="btn primary block" type="submit">احفظ وادخل</button>
+      <label class="field"><span>Password (6 characters or more)</span><input type="password" id="sp1" autocomplete="new-password" minlength="6" required></label>
+      <label class="field"><span>Type it again</span><input type="password" id="sp2" autocomplete="new-password" minlength="6" required></label>
+      <button class="btn primary block" type="submit">Save and enter</button>
       <p class="err" id="setupErr" role="alert"></p>
     </form>
   </section>
@@ -179,10 +180,10 @@
   <!-- LOGIN -->
   <section id="vLogin" class="card auth hidden">
     <div class="lock" aria-hidden="true">🔒</div>
-    <h1>لوحة المعلم</h1>
+    <h1>Teacher Dashboard</h1>
     <form id="loginForm">
-      <label class="field"><span>كلمة مرور الأدمن</span><input type="password" id="lp" autocomplete="current-password" required></label>
-      <button class="btn primary block" type="submit">دخول</button>
+      <label class="field"><span>Teacher password</span><input type="password" id="lp" autocomplete="current-password" required></label>
+      <button class="btn primary block" type="submit">Log in</button>
       <p class="err" id="loginErr" role="alert"></p>
     </form>
   </section>
@@ -190,25 +191,25 @@
   <!-- HOME -->
   <main id="vHome" class="hidden">
     <section class="card">
-      <h1>اختبار جديد</h1>
+      <h1>New challenge</h1>
       <form id="newForm">
-        <label class="field"><span>الاختبار</span><select id="nfTest"></select></label>
-        <label class="field"><span>عنوان يظهر للطلاب (اختياري)</span><input id="nfTitle" maxlength="80" placeholder="مثال: صف سادس أ: who, which, that"></label>
-        <div class="modes" role="radiogroup" aria-label="طريقة الاختبار">
-          <label class="mode"><input type="radio" name="mode" value="host" checked> <b>🎮 تحدّي العرض</b><small>تعرض كل سؤال على الشاشة، والطلاب يجاوبون من الآيباد بعدّاد ونقاط سرعة، ثم الإجابة والترتيب بعد كل سؤال.</small></label>
-          <label class="mode"><input type="radio" name="mode" value="live"> <b>مباشر بسرعة كل طالب</b><small>الكل يبدأ معًا وكل طالب يمشي بسرعته، وأنت تشوف كروتهم لحظيًا.</small></label>
-          <label class="mode"><input type="radio" name="mode" value="async"> <b>في أي وقت</b><small>كل طالب يدخل متى ما ناسبه حتى موعد النهاية، والترتيب يتحدّث.</small></label>
+        <label class="field"><span>Quiz</span><select id="nfTest"></select></label>
+        <label class="field"><span>Title students see (optional)</span><input id="nfTitle" maxlength="80" placeholder="e.g. Grade 6A: who, which, that"></label>
+        <div class="modes" role="radiogroup" aria-label="Mode">
+          <label class="mode"><input type="radio" name="mode" value="host" checked> <b>🎮 Screen Challenge</b><small>You show each question on the screen and students answer on their iPads, with a timer and speed points. The answer and ranking show after each question.</small></label>
+          <label class="mode"><input type="radio" name="mode" value="live"> <b>Live, self-paced</b><small>Everyone starts together and each student goes at their own pace. You see their cards live.</small></label>
+          <label class="mode"><input type="radio" name="mode" value="async"> <b>Any time</b><small>Each student joins when it suits them until the deadline, and the ranking updates.</small></label>
         </div>
         <div class="grid2">
-          <label class="field" id="minWrap" hidden><span id="minLbl">مدة الاختبار (دقائق)</span><input type="number" id="nfMin" min="1" max="600" value="30"></label>
-          <label class="field" id="dlWrap" hidden><span>مفتوح حتى (بتوقيت جهازك)</span><input type="datetime-local" id="nfDead"></label>
+          <label class="field" id="minWrap" hidden><span id="minLbl">Quiz length (minutes)</span><input type="number" id="nfMin" min="1" max="600" value="30"></label>
+          <label class="field" id="dlWrap" hidden><span>Open until (your device time)</span><input type="datetime-local" id="nfDead"></label>
         </div>
-        <button class="btn primary" type="submit">أنشئ الاختبار</button>
+        <button class="btn primary" type="submit">Create challenge</button>
         <p class="err" id="newErr" role="alert"></p>
       </form>
     </section>
     <section class="card">
-      <h2>اختباراتك</h2>
+      <h2>Your challenges</h2>
       <ul class="slist" id="sList"></ul>
     </section>
   </main>
@@ -216,39 +217,39 @@
   <!-- DASHBOARD -->
   <main id="vDash" class="hidden">
     <div class="dhead">
-      <button class="btn ghost sm" id="backBtn" type="button">→ اختباراتي</button>
+      <button class="btn ghost sm" id="backBtn" type="button">← My challenges</button>
       <div class="grow" style="flex:1;min-width:200px">
         <h1 id="dTitle"></h1>
-        <div><span class="badge" id="dMode"></span> <span class="badge" id="dStatus"></span> <span class="muted">الرمز: <b class="en" id="dCode" style="letter-spacing:.12em"></b></span></div>
+        <div><span class="badge" id="dMode"></span> <span class="badge" id="dStatus"></span> <span class="muted">Code: <b class="en" id="dCode" style="letter-spacing:.12em"></b></span></div>
         <div class="dfin" id="dFin"></div>
       </div>
-      <div class="dtimer" id="dTimer" aria-label="الوقت المتبقي">⏱ <span>--:--</span></div>
+      <div class="dtimer" id="dTimer" aria-label="Time left">⏱ <span>--:--</span></div>
       <div class="dbtns">
-        <button class="btn primary" id="startBtn" type="button">▶ ابدأ للجميع</button>
-        <button class="btn ghost" id="pauseBtn" type="button">⏸ إيقاف مؤقت</button>
-        <button class="btn ghost" id="addBtn" type="button">+30 ث</button>
-        <button class="btn ghost" id="add5Btn" type="button">+5 د</button>
-        <button class="btn danger" id="endBtn" type="button">⏹ إنهاء للجميع</button>
+        <button class="btn primary" id="startBtn" type="button">▶ Start for all</button>
+        <button class="btn ghost" id="pauseBtn" type="button">⏸ Pause</button>
+        <button class="btn ghost" id="addBtn" type="button">+30 s</button>
+        <button class="btn ghost" id="add5Btn" type="button">+5 min</button>
+        <button class="btn danger" id="endBtn" type="button">⏹ End for all</button>
       </div>
     </div>
     <div class="topbar">
-      <button class="btn ghost sm" id="joinToggle" type="button">📱 رابط الدخول و QR</button>
-      <button class="btn ghost sm" id="copyLink" type="button">انسخ رابط الطلاب</button>
+      <button class="btn ghost sm" id="joinToggle" type="button">📱 Join link &amp; QR</button>
+      <button class="btn ghost sm" id="copyLink" type="button">Copy student link</button>
       <button class="btn ghost sm" id="xlsBtn" type="button">📊 Excel</button>
-      <button class="btn ghost sm" id="keyBtn" type="button">🔑 الأسئلة والإجابات</button>
+      <button class="btn ghost sm" id="keyBtn" type="button">🔑 Questions &amp; answers</button>
       <span class="grow"></span>
-      <button class="btn ghost sm" id="delBtn" type="button" style="color:var(--bad)">حذف الاختبار</button>
+      <button class="btn ghost sm" id="delBtn" type="button" style="color:var(--bad)">Delete challenge</button>
     </div>
-    <div class="vtabs hidden" id="vtabs" role="tablist"><button class="on" data-v="stage" type="button">🎮 شاشة العرض</button><button data-v="cards" type="button">📋 كروت الطلاب</button></div>
+    <div class="vtabs hidden" id="vtabs" role="tablist"><button class="on" data-v="stage" type="button">🎮 Stage</button><button data-v="cards" type="button">📋 Student cards</button></div>
     <section class="stage hidden" id="stage" aria-live="polite"></section>
     <div class="joinbox" id="joinBox">
-      <div class="qr" id="qr" aria-label="رمز QR للدخول"></div>
+      <div class="qr" id="qr" aria-label="QR code to join"></div>
       <div>
-        <div style="font-weight:800;font-size:1.2rem">صوّر الـ QR بكاميرا الآيباد، أو افتح الرابط واكتب الرمز</div>
+        <div style="font-weight:800;font-size:1.2rem">Scan the QR with your iPad camera, or open the link and type the code</div>
         <a id="jLink" target="_blank" rel="noopener"></a>
         <div class="bigcode" id="jCode"></div>
         <div id="jCount" style="font-weight:700;opacity:.9"></div>
-        <button class="btn primary" id="jStart" type="button" style="margin-top:12px;font-size:1.15rem">▶ ابدأ التحدي</button>
+        <button class="btn primary" id="jStart" type="button" style="margin-top:12px;font-size:1.15rem">▶ Start the challenge</button>
         <div class="chips" id="jChips"></div>
       </div>
     </div>
@@ -256,18 +257,18 @@
     <div class="layout" id="cardsView">
       <div>
         <div class="pgrid" id="pGrid"></div>
-        <div class="empty hidden" id="pEmpty">لا يوجد طلاب بعد. شارك الرابط أو اعرض الـ QR على الشاشة.</div>
+        <div class="empty hidden" id="pEmpty">No students yet. Share the link or show the QR on the screen.</div>
       </div>
       <aside class="side">
-        <div class="card"><h2>📊 لوحة الترتيب</h2><ol class="lb" id="lb"></ol></div>
-        <div class="card"><h2>نسبة الإجابات الصحيحة لكل سؤال</h2><p class="muted" style="font-size:.85rem;margin:0 0 8px">الأحمر = سؤال صعب على الطلاب</p><div class="qstat" id="qstat"></div></div>
+        <div class="card"><h2>📊 Leaderboard</h2><ol class="lb" id="lb"></ol></div>
+        <div class="card"><h2>Correct answers per question</h2><p class="muted" style="font-size:.85rem;margin:0 0 8px">Red = a hard question for the class</p><div class="qstat" id="qstat"></div></div>
       </aside>
     </div>
   </main>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<p class="foot"><span class="en">Talent Arena</span> · ساحة المواهب<br>مدارس أجيال المواهب · الدمام<br><b class="credit en">Created by Hamada Dife</b></p>
+<p class="foot"><span class="en">Talent Arena</span> · ساحة المواهب<br>Ajyal Al-Mawahib Schools · Dammam<br><b class="credit en">Created by Hamada Dife</b></p>
 <script src="bg.js"></script>
 <script src="common.js"></script>
 <script src="fun.js"></script>
@@ -303,8 +304,8 @@ $('#setupForm').onsubmit = async e => {
   e.preventDefault();
   const a = $('#sp1').value, b = $('#sp2').value;
   if (a.length < 6) return $('#setupErr').textContent = GQ.ERR.WEAK;
-  if (a !== b) return $('#setupErr').textContent = 'الكلمتان غير متطابقتين.';
-  try { tok = await rpc('ta_admin_setup', { p_new: a }); localStorage.setItem(TK, tok); $('#sp1').value = $('#sp2').value = ''; toast('تم حفظ كلمة المرور ✓', 'ok'); loadHome(); }
+  if (a !== b) return $('#setupErr').textContent = 'The two passwords do not match.';
+  try { tok = await rpc('ta_admin_setup', { p_new: a }); localStorage.setItem(TK, tok); $('#sp1').value = $('#sp2').value = ''; toast('Password saved ✓', 'ok'); loadHome(); }
   catch (err) { $('#setupErr').textContent = err.message; if (err.code === 'ALREADY_SET') show('vLogin'); }
 };
 $('#loginForm').onsubmit = async e => {
@@ -312,22 +313,22 @@ $('#loginForm').onsubmit = async e => {
   $('#loginErr').textContent = '';
   try {
     const t = await rpc('ta_admin_login', { p_pass: $('#lp').value });
-    if (!t) return $('#loginErr').textContent = 'كلمة المرور غير صحيحة.';
+    if (!t) return $('#loginErr').textContent = 'Wrong password.';
     tok = t; localStorage.setItem(TK, tok); $('#lp').value = ''; loadHome();
   } catch (err) { $('#loginErr').textContent = err.message; }
 };
 $('#outBtn').onclick = async () => { try { await rpc('ta_admin_logout', { p_tok: tok }); } catch (_) {} localStorage.removeItem(TK); tok = null; stopPoll(); show('vLogin'); };
 $('#pwBtn').onclick = () => {
   const d = document.createElement('div'); d.className = 'modal-back';
-  d.innerHTML = `<form class="modal"><h3>تغيير كلمة المرور</h3>
-    <label class="field"><span>الحالية</span><input type="password" name="o" autocomplete="current-password" required></label>
-    <label class="field"><span>الجديدة (6 أحرف أو أكثر)</span><input type="password" name="n" autocomplete="new-password" minlength="6" required></label>
-    <p class="err"></p><div class="modal-actions"><button class="btn primary" type="submit">احفظ</button><button class="btn ghost" type="button" data-x>إلغاء</button></div></form>`;
+  d.innerHTML = `<form class="modal"><h3>Change password</h3>
+    <label class="field"><span>Current</span><input type="password" name="o" autocomplete="current-password" required></label>
+    <label class="field"><span>New (6 characters or more)</span><input type="password" name="n" autocomplete="new-password" minlength="6" required></label>
+    <p class="err"></p><div class="modal-actions"><button class="btn primary" type="submit">Save</button><button class="btn ghost" type="button" data-x>Cancel</button></div></form>`;
   document.body.appendChild(d);
   const f = d.querySelector('form');
   d.querySelector('[data-x]').onclick = () => d.remove();
   f.onsubmit = async e => { e.preventDefault();
-    try { await rpc('ta_admin_change_password', { p_tok: tok, p_old: f.o.value, p_new: f.n.value }); d.remove(); toast('تم تغيير كلمة المرور ✓', 'ok'); }
+    try { await rpc('ta_admin_change_password', { p_tok: tok, p_old: f.o.value, p_new: f.n.value }); d.remove(); toast('Password changed ✓', 'ok'); }
     catch (err) { f.querySelector('.err').textContent = err.message; } };
   f.o.focus();
 };
@@ -343,16 +344,16 @@ function modeUI(){
   const m = $('input[name=mode]:checked').value;
   $('#dlWrap').hidden = m !== 'async';
   $('#minWrap').hidden = m === 'host';
-  $('#minLbl').textContent = m === 'async' ? 'وقت كل طالب (دقائق، 0 = بدون حد)' : 'مدة الاختبار (دقائق)';
+  $('#minLbl').textContent = m === 'async' ? 'Time per student (minutes, 0 = no limit)' : 'Quiz length (minutes)';
   if (m === 'async' && !$('#nfDead').value) { const d = new Date(Date.now() + 2*86400000); d.setHours(22,0,0,0); $('#nfDead').value = new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,16); }
 }
 $$('input[name=mode]').forEach(r => r.onchange = modeUI); modeUI();
-const MODE_AR = { host: '🎮 تحدّي العرض', live: 'مباشر', async: 'في أي وقت' };
+const MODE_AR = { host: '🎮 Screen Challenge', live: 'Live', async: 'Any time' };
 async function loadHome(){
   stopPoll(); sid = null; FUN.music(null);
   tests = await guard(() => rpc('ta_admin_tests', { p_tok: tok }));
   if (!tests) return;
-  $('#nfTest').innerHTML = tests.map(t => `<option value="${t.id}">${esc(t.title)} (${t.count} سؤال)</option>`).join('');
+  $('#nfTest').innerHTML = tests.map(t => `<option value="${t.id}">${esc(t.title)} (${t.count} questions)</option>`).join('');
   show('vHome');
   await loadSessions();
   history.replaceState(null, '', location.pathname);
@@ -362,21 +363,21 @@ async function loadSessions(){
   $('#sList').innerHTML = ss.length ? ss.map(s => `<li class="srow">
      <span class="code">${s.code}</span>
      <span class="t"><b>${esc(s.title)}</b><span class="badge ${s.mode === 'async' ? 'async' : 'live'}">${MODE_AR[s.mode]}</span> <span class="badge ${s.status}">${statusAr(s.status)}</span>
-     <small class="muted"> ${s.players} طالب · أنهى ${s.finished}${s.deadline ? ' · حتى ' + esc(fmtDate(s.deadline)) : ''}</small></span>
-     <button class="btn navy sm" data-open="${s.id}" type="button">افتح اللوحة</button></li>`).join('') : '<li class="empty">لا توجد اختبارات بعد. أنشئ أول اختبار من الأعلى.</li>';
+     <small class="muted"> ${s.players} students · ${s.finished} finished${s.deadline ? ' · until ' + esc(fmtDate(s.deadline)) : ''}</small></span>
+     <button class="btn navy sm" data-open="${s.id}" type="button">Open</button></li>`).join('') : '<li class="empty">No challenges yet. Create your first one above.</li>';
   $$('[data-open]').forEach(b => b.onclick = () => openDash(b.dataset.open));
 }
-const statusAr = s => ({ lobby: 'في الانتظار', running: 'يعمل', paused: 'متوقف مؤقتًا', ended: 'انتهى' }[s] || s);
+const statusAr = s => ({ lobby: 'Waiting', running: 'Running', paused: 'Paused', ended: 'Ended' }[s] || s);
 $('#newForm').onsubmit = async e => {
   e.preventDefault(); $('#newErr').textContent = ''; FUN.unlock();
   const mode = $('input[name=mode]:checked').value;
   const min = parseInt($('#nfMin').value || '0', 10);
   let dl = null;
   if (mode === 'async') { if (!$('#nfDead').value) return $('#newErr').textContent = GQ.ERR.BAD_DEADLINE; dl = new Date($('#nfDead').value).toISOString(); }
-  else if (mode === 'live' && !(min > 0)) return $('#newErr').textContent = 'اكتب مدة الاختبار بالدقائق.';
+  else if (mode === 'live' && !(min > 0)) return $('#newErr').textContent = 'Type the quiz length in minutes.';
   try {
     const r = await rpc('ta_admin_create', { p_tok: tok, p_test: $('#nfTest').value, p_mode: mode, p_minutes: mode === 'host' || isNaN(min) ? 0 : min, p_deadline: dl, p_title: $('#nfTitle').value });
-    toast('تم إنشاء الاختبار ✓ الرمز ' + r.code, 'ok'); openDash(r.id);
+    toast('Challenge created ✓ Code ' + r.code, 'ok'); openDash(r.id);
   } catch (err) { if (err.code === 'AUTH') return guard(() => { throw err; }); $('#newErr').textContent = err.message; }
 };
 
@@ -413,20 +414,20 @@ const val = p => D.session.mode === 'host' ? (p.points || 0).toLocaleString('en'
 function render(){
   const s = D.session, P = D.players, total = D.total, live = s.mode === 'live', host = s.mode === 'host';
   $('#dTitle').textContent = s.title;
-  $('#dMode').className = 'badge ' + (s.mode === 'async' ? 'async' : 'live'); $('#dMode').textContent = MODE_AR[s.mode] + (s.deadline ? ' حتى ' + fmtDate(s.deadline) : '');
+  $('#dMode').className = 'badge ' + (s.mode === 'async' ? 'async' : 'live'); $('#dMode').textContent = MODE_AR[s.mode] + (s.deadline ? ' until ' + fmtDate(s.deadline) : '');
   $('#dStatus').className = 'badge ' + s.status; $('#dStatus').textContent = statusAr(s.status);
   $('#dCode').textContent = s.code;
   const fin = P.filter(p => p.finished).length;
-  $('#dFin').textContent = host ? (D.host.q_index >= 0 ? `السؤال ${D.host.q_index + 1} / ${total} · ${P.length} طالب` : `${P.length} طالب في الانتظار`) : `✓ أنهى ${fin} / ${P.length}`;
+  $('#dFin').textContent = host ? (D.host.q_index >= 0 ? `Question ${D.host.q_index + 1} / ${total} · ${P.length} students` : `${P.length} students waiting`) : `✓ ${fin} / ${P.length} finished`;
   $('#dTimer').classList.toggle('hidden', host);
   clearInterval(tickT); tickT = setInterval(paintTimer, 500); paintTimer();
   // buttons
   $('#startBtn').classList.toggle('hidden', !(live && s.status === 'lobby'));
   $('#pauseBtn').classList.toggle('hidden', host || !(s.status === 'running' || s.status === 'paused'));
-  $('#pauseBtn').textContent = s.status === 'paused' ? '▶ استئناف' : '⏸ إيقاف مؤقت';
+  $('#pauseBtn').textContent = s.status === 'paused' ? '▶ Resume' : '⏸ Pause';
   $('#addBtn').classList.toggle('hidden', host); $('#add5Btn').classList.toggle('hidden', host);
-  $('#addBtn').textContent = live ? '+30 ث' : '+1 ساعة';
-  $('#add5Btn').textContent = live ? '+5 د' : '+1 يوم';
+  $('#addBtn').textContent = live ? '+30 s' : '+1 hour';
+  $('#add5Btn').textContent = live ? '+5 min' : '+1 day';
   $('#endBtn').classList.toggle('hidden', s.status === 'ended');
   $('#vtabs').classList.toggle('hidden', !host);
   // join box
@@ -436,7 +437,7 @@ function render(){
   if (!jb.dataset.manual) jb.classList.toggle('hidden', !(lobby || (P.length === 0 && s.status !== 'ended')));
   $('#jLink').href = link; $('#jLink').textContent = link.replace(/^https?:\/\//, '');
   $('#jCode').textContent = s.code;
-  $('#jCount').textContent = `${P.length} طالب دخل`;
+  $('#jCount').textContent = `${P.length} student${P.length === 1 ? '' : 's'} joined`;
   $('#jStart').classList.toggle('hidden', !lobby);
   $('#jChips').innerHTML = P.slice().reverse().slice(0, 80).map(p => `<span class="jchip">${FUN.avatar(p.avatar, 34)}${esc(p.name)}</span>`).join('');
   if (P.length > S.lastPlayers && lobby) FUN.sfx('pop');
@@ -461,24 +462,24 @@ function renderCards(){
   $('#pEmpty').classList.toggle('hidden', P.length > 0);
   $('#pGrid').innerHTML = P.map(p => {
     const sq = Array.from({ length: total }, (_, i) => { const a = p.ans[String(i)]; return `<span class="${a === true ? 'ok' : a === false ? 'bad' : ''}">${i+1}</span>`; }).join('');
-    const stt = p.finished ? '<span class="stt ok">✓ أنهى' + (p.fsecs != null && D.session.mode !== 'host' ? ' · ' + mmss(p.fsecs) : '') + '</span>'
-      : !p.started ? '<span class="stt">ينتظر البدء</span>' : `<span class="stt">أجاب ${p.answered} / ${total}${p.streak >= 2 ? ' · 🔥' + p.streak : ''}</span>`;
-    return `<div class="pc ${p.finished ? 'done' : ''}"><button class="kick" title="إخراج الطالب" aria-label="إخراج ${esc(p.name)}" data-kick="${p.id}" data-name="${esc(p.name)}">×</button>
+    const stt = p.finished ? '<span class="stt ok">✓ Finished' + (p.fsecs != null && D.session.mode !== 'host' ? ' · ' + mmss(p.fsecs) : '') + '</span>'
+      : !p.started ? '<span class="stt">Waiting to start</span>' : `<span class="stt">Answered ${p.answered} / ${total}${p.streak >= 2 ? ' · 🔥' + p.streak : ''}</span>`;
+    return `<div class="pc ${p.finished ? 'done' : ''}"><button class="kick" title="Remove student" aria-label="Remove ${esc(p.name)}" data-kick="${p.id}" data-name="${esc(p.name)}">×</button>
       <div class="h">${FUN.avatar(p.avatar, 34)}<span class="nm">${esc(p.name)}</span><span class="pts">${p.score}/${total}</span></div>${stt}
       <div class="bar"><i style="width:${p.answered / total * 100}%"></i></div><div class="sq">${sq}</div>
-      <div class="ppts">${(p.points||0).toLocaleString('en')} نقطة</div></div>`;
+      <div class="ppts">${(p.points||0).toLocaleString('en')} pts</div></div>`;
   }).join('');
   $$('[data-kick]').forEach(b => b.onclick = async () => {
-    if (!await ask('إخراج الطالب؟', `سيُحذف «${b.dataset.name}» وإجاباته من هذا الاختبار.`, 'نعم، أخرجه', true)) return;
+    if (!await ask('Remove this student?', `“${b.dataset.name}” and their answers will be removed from this challenge.`, 'Yes, remove', true)) return;
     control('kick', null, b.dataset.kick);
   });
-  $('#lb').innerHTML = P.length ? P.map((p, i) => `<li><span class="r">${i+1}</span>${FUN.avatar(p.avatar, 26)}<span class="n">${esc(p.name)}</span><span class="s">${D.session.mode === 'host' ? (p.points||0).toLocaleString('en') : '✓ ' + p.score}</span><span class="tm">${D.session.mode !== 'host' && p.secs != null ? mmss(p.fsecs ?? p.secs) : p.streak >= 2 ? '🔥' + p.streak : ''}</span></li>`).join('') : '<li class="muted">لا يوجد بعد</li>';
+  $('#lb').innerHTML = P.length ? P.map((p, i) => `<li><span class="r">${i+1}</span>${FUN.avatar(p.avatar, 26)}<span class="n">${esc(p.name)}</span><span class="s">${D.session.mode === 'host' ? (p.points||0).toLocaleString('en') : '✓ ' + p.score}</span><span class="tm">${D.session.mode !== 'host' && p.secs != null ? mmss(p.fsecs ?? p.secs) : p.streak >= 2 ? '🔥' + p.streak : ''}</span></li>`).join('') : '<li class="muted">Nobody yet</li>';
   $('#qstat').innerHTML = Array.from({ length: total }, (_, i) => {
     const got = D.players.filter(p => p.ans[String(i)] !== undefined), ok = got.filter(p => p.ans[String(i)] === true).length;
     if (!got.length) return `<div style="background:#c5cddb">Q${i+1}<br>-</div>`;
     const pct = Math.round(ok / got.length * 100);
     const col = pct >= 75 ? 'var(--ok)' : pct >= 50 ? '#e0a100' : 'var(--bad)';
-    return `<div style="background:${col}" title="${ok} من ${got.length}">Q${i+1}<br>${pct}%</div>`;
+    return `<div style="background:${col}" title="${ok} of ${got.length}">Q${i+1}<br>${pct}%</div>`;
   }).join('');
 }
 
@@ -504,19 +505,19 @@ function renderStage(){
   const first = S.key !== key; S.key = key; st.dataset.answers = String(h.answers.length);
   if (h.phase === 'reveal') {
     if (first) { FUN.music(null); FUN.sfx('gong'); }
-    st.innerHTML = `<div class="sg-top"><span class="qtype">السؤال ${h.q_index + 1} / ${total}</span>${q.gold ? '<span class="gold">⭐ ×2</span>' : ''}<span class="grow"></span>
-        <button class="btn primary" id="sgBoard" type="button">لوحة الترتيب ←</button></div>
+    st.innerHTML = `<div class="sg-top"><span class="qtype">Question ${h.q_index + 1} / ${total}</span>${q.gold ? '<span class="gold">⭐ ×2</span>' : ''}<span class="grow"></span>
+        <button class="btn primary" id="sgBoard" type="button">Leaderboard →</button></div>
       ${ANS.exHTML(q)}<h2 class="sg-q en">${ANS.hl(q.q)}</h2>${chartHTML(q, h)}
-      ${h.expl ? `<div class="clue big"><b>💡 الشرح:</b> ${esc(h.expl)}</div>` : ''}`;
+      ${h.expl ? `<div class="clue big"><b>💡 Explanation</b><div dir="rtl">${esc(h.expl)}</div></div>` : ''}`;
     $('#sgBoard').onclick = () => control('board');
   } else if (h.phase === 'board') {
     const top = P.slice(0, 5), last = h.q_index + 1 >= total;
     FUN.sfx('pop');
-    st.innerHTML = `<div class="sg-top"><h2 style="margin:0">🏆 الترتيب بعد السؤال ${h.q_index + 1}</h2><span class="grow"></span>
-        <button class="btn primary" id="sgNext" type="button">${last ? 'النتائج النهائية 🏁' : 'السؤال التالي ←'}</button></div>
+    st.innerHTML = `<div class="sg-top"><h2 style="margin:0">🏆 Ranking after question ${h.q_index + 1}</h2><span class="grow"></span>
+        <button class="btn primary" id="sgNext" type="button">${last ? 'Final results 🏁' : 'Next question →'}</button></div>
       <ol class="sg-board">${top.map((p, i) => `<li style="--w:${Math.max(8, (p.points || 0) / Math.max(1, top[0].points || 1) * 100)}%;animation-delay:${i * .12}s">
         <span class="r">${i+1}</span>${FUN.avatar(p.avatar, 52)}<span class="n">${esc(p.name)}</span>${p.streak >= 2 ? `<span class="fire">🔥${p.streak}</span>` : ''}<span class="bar"><i></i></span><span class="v">${(p.points||0).toLocaleString('en')}</span></li>`).join('')}</ol>
-      ${P.length > 5 ? `<p class="muted" style="text-align:center">و ${P.length - 5} طالب آخر يشوفون ترتيبهم على أجهزتهم</p>` : ''}`;
+      ${P.length > 5 ? `<p class="muted" style="text-align:center">+ ${P.length - 5} more students can see their rank on their iPads</p>` : ''}`;
     $('#sgNext').onclick = () => control('next');
   }
 }
@@ -527,7 +528,7 @@ function paintQuestion(){
     const n = Math.ceil((S.startsAt - now) / 1000);
     if (S.ticked !== n) {
       S.ticked = n; FUN.sfx('tick');
-      st.innerHTML = `<div class="sg-count"><p>السؤال ${h.q_index + 1} من ${D.total}</p><div class="qmeta" style="justify-content:center"><span class="qtype">${FUN.TYPE_AR[q.t]}</span>${q.gold ? '<span class="gold">⭐ سؤال ذهبي ×2</span>' : ''}</div>
+      st.innerHTML = `<div class="sg-count"><p>Question ${h.q_index + 1} of ${D.total}</p><div class="qmeta" style="justify-content:center"><span class="qtype">${FUN.TYPE_AR[q.t]}</span>${q.gold ? '<span class="gold">⭐ Gold question ×2</span>' : ''}</div>
         ${ANS.exHTML(q)}<h2 class="sg-q en">${ANS.hl(q.q)}</h2><div class="sg-num">${n}</div></div>`;
     }
     return;
@@ -536,13 +537,13 @@ function paintQuestion(){
   if (!S.shown) {
     S.shown = true; FUN.sfx('go'); FUN.music('think');
     const isRead = D.passage && q.s === D.sections.length - 1;
-    st.innerHTML = `<div class="sg-top"><span class="qtype">السؤال ${h.q_index + 1} / ${D.total} · ${FUN.TYPE_AR[q.t]}</span>${q.gold ? '<span class="gold">⭐ ×2</span>' : ''}<span class="grow"></span>
-        <button class="btn ghost sm" id="sgAdd" type="button">+10 ث</button><button class="btn navy sm" id="sgReveal" type="button">اكشف الإجابة الآن</button></div>
+    st.innerHTML = `<div class="sg-top"><span class="qtype">Question ${h.q_index + 1} / ${D.total} · ${FUN.TYPE_AR[q.t]}</span>${q.gold ? '<span class="gold">⭐ ×2</span>' : ''}<span class="grow"></span>
+        <button class="btn ghost sm" id="sgAdd" type="button">+10 s</button><button class="btn navy sm" id="sgReveal" type="button">Show answer now</button></div>
       <div class="sg-main ${isRead ? 'read' : ''}">
         ${isRead ? `<div class="sg-psg en"><h3>${esc(D.passage.title)}</h3>${D.passage.paras.map((x,i) => `<p><b>${i+1}</b> ${esc(x)}</p>`).join('')}</div>` : ''}
         <div>${ANS.exHTML(q)}<div class="sg-row"><div class="sg-clock"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="bg"/><circle cx="50" cy="50" r="44" class="fg" id="sgArc"/></svg><span id="sgSec">${Math.ceil(left)}</span></div>
           <h2 class="sg-q en">${ANS.hl(q.q)}</h2>
-          <div class="sg-ans"><b id="sgAns">0</b><small>إجابة</small></div></div>
+          <div class="sg-ans"><b id="sgAns">0</b><small>answers</small></div></div>
           ${stageOptions(q)}</div></div>`;
     $('#sgReveal').onclick = () => control('reveal');
     $('#sgAdd').onclick = () => control('add_time', 10);
@@ -556,7 +557,7 @@ function paintQuestion(){
 }
 function stageOptions(q){
   if (q.t === 'mcq' || q.t === 'tf') return `<div class="tiles big ${q.t === 'tf' ? 'two' : ''}">${q.c.map((c, i) => { const t = FUN.tile(q, i); return `<div class="tile static" style="--tc:${t.color}"><span class="shp">${t.shape}</span><span class="tt en">${esc(c)}</span></div>`; }).join('')}</div>`;
-  if (q.t === 'type') return `<div class="sg-type">⌨️ اكتب الإجابة على الآيباد</div>`;
+  if (q.t === 'type') return `<div class="sg-type">⌨️ Type your answer on the iPad</div>`;
   if (q.t === 'order') return `<div class="ord big">${q.items.map((t, i) => `<div class="oitem" style="--tc:${FUN.COLORS[i % 4]}"><span class="onum">?</span><span class="en">${esc(t)}</span></div>`).join('')}</div>`;
   return '';
 }
@@ -572,10 +573,10 @@ function chartHTML(q, h){
   if (q.t === 'type') {
     const m = {}; A.forEach(a => { const k = String(a.a || '').trim().toLowerCase(); if (!k) return; m[k] = m[k] || { n: 0, c: a.c }; m[k].n++; });
     const top = Object.entries(m).sort((x, y) => y[1].n - x[1].n).slice(0, 6);
-    return `<div class="sg-key"><span>الإجابة الصحيحة:</span>${ANS.keyHTML(q, h.key)}<span class="muted">${okN} من ${n} أجابوا صح</span></div>
+    return `<div class="sg-key"><span>Correct answer:</span>${ANS.keyHTML(q, h.key)}<span class="muted">${okN} of ${n} got it right</span></div>
       <div class="typed">${top.map(([k, v]) => `<span class="${v.c ? 'ok' : 'bad'}">${v.c ? '✓' : '✗'} <b class="en">${esc(k)}</b> × ${v.n}</span>`).join('')}</div>`;
   }
-  if (q.t === 'order') return `<div class="sg-key"><span>الترتيب الصحيح:</span>${ANS.keyHTML(q, h.key)}<span class="muted">${okN} من ${n} رتّبوها صح</span></div>`;
+  if (q.t === 'order') return `<div class="sg-key"><span>Correct order:</span>${ANS.keyHTML(q, h.key)}<span class="muted">${okN} of ${n} got the order right</span></div>`;
   return '';
 }
 
@@ -587,13 +588,13 @@ $('#startBtn').onclick = () => control('start');
 $('#pauseBtn').onclick = () => control(D.session.status === 'paused' ? 'resume' : 'pause');
 $('#addBtn').onclick = () => control('add_time', D.session.mode === 'live' ? 30 : 3600);
 $('#add5Btn').onclick = () => control('add_time', D.session.mode === 'live' ? 300 : 86400);
-$('#endBtn').onclick = async () => { if (await ask('إنهاء الاختبار للجميع؟', 'سيتوقف الحل عند كل الطلاب وتظهر النتائج النهائية ومنصة التتويج.', 'نعم، أنهِ الآن', true)) control('end'); };
+$('#endBtn').onclick = async () => { if (await ask('End the challenge for everyone?', 'All students stop answering, and the final results and podium appear.', 'Yes, end now', true)) control('end'); };
 $('#delBtn').onclick = async () => {
-  if (!await ask('حذف هذا الاختبار نهائيًا؟', 'سيُحذف الاختبار وكل نتائج الطلاب فيه، ولا يمكن استرجاعها. صدّر Excel أولًا إذا تحتاج النتائج.', 'احذف نهائيًا', true)) return;
-  try { await rpc('ta_admin_control', { p_tok: tok, p_session: sid, p_action: 'delete' }); toast('تم الحذف'); loadHome(); } catch (err) { toast(err.message, 'bad'); }
+  if (!await ask('Delete this challenge for good?', 'The challenge and all student results in it will be deleted and can\'t be recovered. Export to Excel first if you need the results.', 'Delete for good', true)) return;
+  try { await rpc('ta_admin_control', { p_tok: tok, p_session: sid, p_action: 'delete' }); toast('Deleted'); loadHome(); } catch (err) { toast(err.message, 'bad'); }
 };
 $('#joinToggle').onclick = () => { const jb = $('#joinBox'); jb.dataset.manual = 1; jb.classList.toggle('hidden'); };
-$('#copyLink').onclick = async () => { try { await navigator.clipboard.writeText(studentURL(D.session.code)); toast('تم نسخ رابط الطلاب ✓', 'ok'); } catch (_) { toast(studentURL(D.session.code)); } };
+$('#copyLink').onclick = async () => { try { await navigator.clipboard.writeText(studentURL(D.session.code)); toast('Student link copied ✓', 'ok'); } catch (_) { toast(studentURL(D.session.code)); } };
 // host start button lives in the join box during the lobby
 $('#jStart').onclick = () => { FUN.unlock(); control(D && D.session.mode === 'host' ? 'next' : 'start'); };
 
@@ -602,16 +603,16 @@ function loadScript(src){ return new Promise((res, rej) => { const s = document.
 $('#xlsBtn').onclick = async () => {
   if (!D) return;
   try { if (!window.XLSX) await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'); }
-  catch (_) { return toast('تعذّر تحميل أداة Excel. تأكد من الإنترنت.', 'bad'); }
+  catch (_) { return toast('Could not load the Excel tool. Check the internet.', 'bad'); }
   const total = D.total;
   const rows = D.players.map((p, i) => {
-    const r = { 'الترتيب': i + 1, 'الاسم': p.name, 'الدرجة': p.score, 'من': total, 'النسبة %': Math.round(p.score / total * 100), 'النقاط': p.points || 0, 'عدد الإجابات': p.answered, 'الوقت': p.secs != null ? mmss(p.fsecs ?? p.secs) : '', 'الحالة': p.finished ? 'أنهى' : p.started ? 'لم يكمل' : 'لم يبدأ' };
+    const r = { 'Rank': i + 1, 'Name': p.name, 'Score': p.score, 'Out of': total, 'Percent %': Math.round(p.score / total * 100), 'Points': p.points || 0, 'Answered': p.answered, 'Time': p.secs != null ? mmss(p.fsecs ?? p.secs) : '', 'Status': p.finished ? 'Finished' : p.started ? 'Not finished' : 'Not started' };
     for (let q = 0; q < total; q++) { const a = p.ans[String(q)]; r['Q' + (q + 1)] = a === true ? '✓' : a === false ? '✗' : '-'; }
     return r;
   });
   const ws = XLSX.utils.json_to_sheet(rows); ws['!cols'] = [{ wch: 7 }, { wch: 24 }, { wch: 7 }, { wch: 5 }, { wch: 9 }, { wch: 9 }, { wch: 11 }, { wch: 8 }, { wch: 9 }];
-  const wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] };
-  XLSX.utils.book_append_sheet(wb, ws, 'النتائج');
+  const wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: false }] };
+  XLSX.utils.book_append_sheet(wb, ws, 'Results');
   const d = new Date().toISOString().slice(0, 10);
   XLSX.writeFile(wb, `Talent-Arena_${D.session.code}_${d}.xlsx`);
 };
@@ -620,10 +621,10 @@ $('#xlsBtn').onclick = async () => {
 $('#keyBtn').onclick = async () => {
   let K; try { K = await rpc('ta_admin_key', { p_tok: tok, p_session: sid }); } catch (err) { return toast(err.message, 'bad'); }
   const d = document.createElement('div'); d.className = 'modal-back';
-  d.innerHTML = `<div class="modal" style="max-width:780px;max-height:88vh;overflow:auto"><h3>الأسئلة والإجابات الصحيحة</h3>
-    ${K.passage ? `<details><summary><b>القطعة</b></summary><div class="en"><h4>${esc(K.passage.title)}</h4>${K.passage.paras.map(p => `<p>${esc(p)}</p>`).join('')}</div></details>` : ''}
+  d.innerHTML = `<div class="modal" style="max-width:780px;max-height:88vh;overflow:auto"><h3>Questions and correct answers</h3>
+    ${K.passage ? `<details><summary><b>Passage</b></summary><div class="en"><h4>${esc(K.passage.title)}</h4>${K.passage.paras.map(p => `<p>${esc(p)}</p>`).join('')}</div></details>` : ''}
     <ol class="keylist">${K.questions.map((q, i) => `<li><span class="badge">${FUN.TYPE_AR[q.t]}</span>${q.gold ? ' <span class="badge">⭐ ×2</span>' : ''}<br>${ANS.exHTML(q)}${esc(q.q)}<div>${ANS.keyHTML(q, K.key[i])}</div><div class="muted" dir="rtl" style="text-align:right">💡 ${esc(K.expl ? K.expl[i] : '')}</div></li>`).join('')}</ol>
-    <div class="modal-actions"><button class="btn ghost" data-x>إغلاق</button></div></div>`;
+    <div class="modal-actions"><button class="btn ghost" data-x>Close</button></div></div>`;
   document.body.appendChild(d); d.querySelector('[data-x]').onclick = () => d.remove(); d.onclick = e => { if (e.target === d) d.remove(); };
 };
 

@@ -2,22 +2,22 @@
 const FUN = (() => {
   // ---------- avatars ----------
   const BUD = [
-    { n: 'نجم',   c: '#7c4dff', b: 'round',  top: 'antenna', eye: 'big',   m: 'smile' },
-    { n: 'فهد',   c: '#ff8a00', b: 'round',  top: 'cat',     eye: 'dots',  m: 'grin' },
-    { n: 'غيمة',  c: '#5ec8f2', b: 'blob',   top: 'none',    eye: 'happy', m: 'smile' },
-    { n: 'قمر',   c: '#ffd23f', b: 'drop',   top: 'crown',   eye: 'big',   m: 'open' },
-    { n: 'صقر',   c: '#a0663a', b: 'round',  top: 'feather', eye: 'sharp', m: 'beak' },
-    { n: 'نخلة',  c: '#3cb44b', b: 'square', top: 'leaf',    eye: 'dots',  m: 'smile' },
-    { n: 'ريم',   c: '#f7b2c4', b: 'round',  top: 'horns',   eye: 'lash',  m: 'smile' },
-    { n: 'برق',   c: '#2f6fe0', b: 'square', top: 'bolt',    eye: 'big',   m: 'grin' },
-    { n: 'جمرة',  c: '#e8457c', b: 'drop',   top: 'flame',   eye: 'wink',  m: 'open' },
-    { n: 'كثيب',  c: '#e3b26b', b: 'blob',   top: 'bear',    eye: 'dots',  m: 'smile' },
-    { n: 'موجة',  c: '#00a6a6', b: 'blob',   top: 'antenna', eye: 'happy', m: 'grin' },
-    { n: 'شماغ',  c: '#f2d0a9', b: 'round',  top: 'shemagh', eye: 'dots',  m: 'smile' },
-    { n: 'روبو',  c: '#8b95a7', b: 'square', top: 'bolt',    eye: 'visor', m: 'line' },
-    { n: 'ورد',   c: '#c04ad6', b: 'round',  top: 'flower',  eye: 'lash',  m: 'smile' },
-    { n: 'زيتون', c: '#7a9a2e', b: 'drop',   top: 'leaf',    eye: 'wink',  m: 'grin' },
-    { n: 'ثلج',   c: '#dfe9f5', b: 'blob',   top: 'cat',     eye: 'big',   m: 'open' }
+    { n: 'Star',   c: '#7c4dff', b: 'round',  top: 'antenna', eye: 'big',   m: 'smile' },
+    { n: 'Lynx',   c: '#ff8a00', b: 'round',  top: 'cat',     eye: 'dots',  m: 'grin' },
+    { n: 'Cloud',  c: '#5ec8f2', b: 'blob',   top: 'none',    eye: 'happy', m: 'smile' },
+    { n: 'Moon',   c: '#ffd23f', b: 'drop',   top: 'crown',   eye: 'big',   m: 'open' },
+    { n: 'Falcon',   c: '#a0663a', b: 'round',  top: 'feather', eye: 'sharp', m: 'beak' },
+    { n: 'Palm',  c: '#3cb44b', b: 'square', top: 'leaf',    eye: 'dots',  m: 'smile' },
+    { n: 'Gazelle',   c: '#f7b2c4', b: 'round',  top: 'horns',   eye: 'lash',  m: 'smile' },
+    { n: 'Bolt',   c: '#2f6fe0', b: 'square', top: 'bolt',    eye: 'big',   m: 'grin' },
+    { n: 'Ember',  c: '#e8457c', b: 'drop',   top: 'flame',   eye: 'wink',  m: 'open' },
+    { n: 'Dune',  c: '#e3b26b', b: 'blob',   top: 'bear',    eye: 'dots',  m: 'smile' },
+    { n: 'Wave',  c: '#00a6a6', b: 'blob',   top: 'antenna', eye: 'happy', m: 'grin' },
+    { n: 'Shemagh',  c: '#f2d0a9', b: 'round',  top: 'shemagh', eye: 'dots',  m: 'smile' },
+    { n: 'Robo',  c: '#8b95a7', b: 'square', top: 'bolt',    eye: 'visor', m: 'line' },
+    { n: 'Rose',   c: '#c04ad6', b: 'round',  top: 'flower',  eye: 'lash',  m: 'smile' },
+    { n: 'Olive', c: '#7a9a2e', b: 'drop',   top: 'leaf',    eye: 'wink',  m: 'grin' },
+    { n: 'Snow',   c: '#dfe9f5', b: 'blob',   top: 'cat',     eye: 'big',   m: 'open' }
   ];
   function shade(hex, f) {
     const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
@@ -84,7 +84,7 @@ const FUN = (() => {
     if (q.t === 'tf') return { color: TF[i].c, shape: TF[i].s };
     return { color: COLORS[i % 4], shape: SHAPES[i % 4] };
   }
-  const TYPE_AR = { mcq: 'اختر الإجابة', tf: 'صح أم خطأ؟', type: 'اكتب الإجابة', order: 'رتّب الأجزاء' };
+  const TYPE_AR = { mcq: 'Choose the answer', tf: 'True or False?', type: 'Type the answer', order: 'Put in order' };
 
   // ---------- sound (synthesized, original) ----------
   let ctx = null, muted = localStorage.getItem('ta_mute') === '1', musicT = null, musicKind = null, master = null;

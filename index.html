@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Talent Arena | ساحة المواهب</title>
-<meta name="description" content="ساحة المواهب: تحدٍّ مباشر لطلاب الصف السادس في مدارس أجيال المواهب. صوّر الـ QR، اختر شخصيتك، واكتشف القاعدة بنفسك.">
+<meta name="description" content="Talent Arena: a live class challenge for Grade 6 at Ajyal Al-Mawahib Schools. Scan the QR, pick your character and discover the rule yourself.">
 <meta name="theme-color" content="#4b1fa8">
 <link rel="icon" href="assets/emblem.svg" type="image/svg+xml">
 <meta property="og:title" content="Talent Arena | ساحة المواهب">
-<meta property="og:description" content="ادخل التحدي، اختر شخصيتك، واكتشف القاعدة بنفسك.">
+<meta property="og:description" content="Join the challenge, pick your character and discover the rule yourself.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=Cairo:wght@400;600;700;800;900&family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -20,7 +20,7 @@
 .lobby{text-align:center;padding:30px 20px}
 .lobby .me-bud{animation:bob 1.6s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-.rules{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px;text-align:right}
+.rules{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px;text-align:left}
 .rules li{background:#f6f8fc;border-radius:12px;padding:10px 14px;font-weight:600}
 /* quiz bar */
 .qbar{position:sticky;top:0;z-index:20;background:rgba(243,246,251,.95);backdrop-filter:blur(8px);padding:8px 0}
@@ -61,8 +61,9 @@
 .res h2{color:#fff;font-size:2rem;margin:6px 0}
 .res .plus{font-family:"Lexend";font-size:2.2rem;font-weight:800;background:rgba(255,255,255,.18);display:inline-block;padding:4px 18px;border-radius:14px;margin:6px 0}
 .res .ic{font-size:3rem;line-height:1}
-.clue{background:#fff8e1;border:2px solid #ffe08a;border-radius:16px;padding:12px 14px;text-align:right;margin-top:12px;color:#5c4400;font-weight:600}
+.clue{background:#fff8e1;border:2px solid #ffe08a;border-radius:16px;padding:12px 14px;text-align:left;margin-top:12px;color:#5c4400;font-weight:600}
 .clue b{color:#8a6400}
+.clue [dir=rtl]{text-align:right;font-family:"Cairo",sans-serif;margin-top:4px}
 .waitbox{text-align:center;padding:36px 18px}
 .spin{width:54px;height:54px;border:6px solid #dfe6f2;border-top-color:var(--green);border-radius:50%;margin:10px auto;animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -75,7 +76,7 @@
 .ring{--p:0;width:170px;height:170px;border-radius:50%;margin:8px auto;background:conic-gradient(var(--green) calc(var(--p)*1%),#e6ebf3 0);display:grid;place-items:center}
 .ring>div{width:136px;height:136px;border-radius:50%;background:#fff;display:grid;place-items:center}
 .rank{font-weight:800;color:var(--gold-2);font-size:1.15rem}
-.board{list-style:none;padding:0;margin:14px 0 0;text-align:right}
+.board{list-style:none;padding:0;margin:14px 0 0;text-align:left}
 .board li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;margin:6px 0;background:#f6f8fc}
 .board li.me{background:#fff7e3;border:2px solid var(--gold)}
 .board .r{width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.82rem;flex:none}
@@ -93,7 +94,7 @@
 <body>
 <div class="wrap">
   <header class="top"><a class="brand" href="./" aria-label="Talent Arena: ساحة المواهب"><img src="assets/emblem.svg" alt="" width="44" height="44"><span><b class="en">Talent <i>Arena</i></b><small>ساحة المواهب</small></span></a>
-    <div style="display:flex;gap:8px;align-items:center"><button class="sound" id="snd" type="button" aria-label="الصوت">🔊</button><span class="badge" id="hdrBadge">الاختبار المباشر</span></div></header>
+    <div style="display:flex;gap:8px;align-items:center"><button class="sound" id="snd" type="button" aria-label="Sound">🔊</button><span class="badge" id="hdrBadge">Live Challenge</span></div></header>
 
   <!-- JOIN -->
   <main id="vJoin">
@@ -102,19 +103,19 @@
       <h1 class="hero-t en"><span>Talent</span> <span>Arena</span></h1>
       <p class="hero-ar">ساحة المواهب</p>
       <p class="hero-tag en">DISCOVER · THINK · SHINE</p>
-      <div class="hero-chips"><span>الصف السادس أ</span><span>مدارس أجيال المواهب</span></div>
+      <div class="hero-chips"><span>Grade 6A</span><span>Ajyal Al-Mawahib Schools</span></div>
     </section>
     <section class="card join">
-      <h1>ادخل التحدي المباشر</h1>
-      <p class="lead muted">صوّر الـ QR من شاشة المعلم بكاميرا الآيباد، ثم اكتب اسمك واختر شخصيتك.</p>
-      <div class="stats"><span>🔍 لاحظ</span><span>💡 اكتشف القاعدة</span><span>✍️ طبّق</span><span>🏆 نقاط وتتويج</span></div>
+      <h1>Join the Live Challenge</h1>
+      <p class="lead muted">Scan the QR code on the teacher's screen with your iPad camera, then type your name and pick your character.</p>
+      <div class="stats"><span>🔍 Notice</span><span>💡 Discover the rule</span><span>✍️ Practise</span><span>🏆 Points &amp; podium</span></div>
       <form id="joinForm" novalidate>
-        <div class="codechip hidden" id="codeChip"><span>✓ رمز التحدي</span><b class="en" id="codeVal"></b><button type="button" class="btn ghost sm" id="chgCode">تغيير</button></div>
-        <label class="field" id="pinWrap"><span>رمز التحدي</span><input id="pin" class="pin" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000" required></label>
-        <label class="field"><span>اسمك</span><input id="name" maxlength="30" autocomplete="name" placeholder="مثال: فيصل أحمد" autocapitalize="words" required></label>
-        <div class="field"><span>اختر شخصيتك: <b id="budName" style="color:var(--green)"></b></span>
-          <div class="buds" id="buds" role="radiogroup" aria-label="الشخصيات"></div></div>
-        <button class="btn primary block" id="joinBtn" type="submit">ادخل التحدي</button>
+        <div class="codechip hidden" id="codeChip"><span>✓ Challenge code</span><b class="en" id="codeVal"></b><button type="button" class="btn ghost sm" id="chgCode">Change</button></div>
+        <label class="field" id="pinWrap"><span>Challenge code</span><input id="pin" class="pin" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000" required></label>
+        <label class="field"><span>Your name</span><input id="name" maxlength="30" autocomplete="name" placeholder="e.g. Faisal Ahmed" autocapitalize="words" required></label>
+        <div class="field"><span>Pick your character: <b id="budName" style="color:var(--green)"></b></span>
+          <div class="buds" id="buds" role="radiogroup" aria-label="Characters"></div></div>
+        <button class="btn primary block" id="joinBtn" type="submit">Join the challenge</button>
         <p class="err" id="joinErr" role="alert"></p>
       </form>
     </section>
@@ -125,11 +126,11 @@
   <main id="vLobby" class="hidden">
     <section class="card lobby">
       <div class="me-bud" id="lbBud"></div>
-      <h1>أنت داخل يا <span id="lbName"></span>! 🎉</h1>
-      <p>شوف اسمك وشخصيتك على شاشة المعلم. جهّز نفسك، التحدي بيبدأ بعد شوي!</p>
+      <h1>You're in, <span id="lbName"></span>! 🎉</h1>
+      <p>Look for your name and character on the teacher's screen. Get ready, the challenge starts soon!</p>
       <p class="muted" id="lbCount"></p>
       <ul class="rules" id="lbRules"></ul>
-      <button class="btn ghost sm" type="button" data-leave>ليس أنا؟ ادخل باسم آخر</button>
+      <button class="btn ghost sm" type="button" data-leave>Not you? Join with another name</button>
     </section>
   </main>
 
@@ -138,63 +139,63 @@
     <section class="card">
       <div style="text-align:center" id="rdBud"></div>
       <h1 id="rdTitle" style="text-align:center"></h1>
-      <p style="text-align:center">أهلًا <b id="rdName"></b>! هذا الاختبار مفتوح، وتقدر تحله الآن في أي وقت قبل الموعد.</p>
+      <p style="text-align:center">Hi <b id="rdName"></b>! This quiz is open. You can take it now, any time before the deadline.</p>
       <ul class="rules" id="rdRules"></ul>
-      <button class="btn primary block" id="beginBtn" type="button">ابدأ الاختبار الآن</button>
+      <button class="btn primary block" id="beginBtn" type="button">Start the quiz now</button>
       <p class="err" id="rdErr" role="alert"></p>
-      <button class="btn ghost sm" type="button" data-leave>ليس أنا؟ ادخل باسم آخر</button>
+      <button class="btn ghost sm" type="button" data-leave>Not you? Join with another name</button>
     </section>
   </main>
 
   <!-- SELF-PACED QUIZ -->
   <main id="vQuiz" class="hidden">
     <div class="qbar">
-      <div class="row"><span class="timer" id="qTimer" aria-live="off">--:--</span><b id="qProg" class="en" style="text-align:center"></b><span class="pts"><span id="qPts">0</span> <small>نقطة</small> <span class="streak" id="qStreak"></span></span></div>
+      <div class="row"><span class="timer" id="qTimer" aria-live="off">--:--</span><b id="qProg" class="en" style="text-align:center"></b><span class="pts"><span id="qPts">0</span> <small>pts</small> <span class="streak" id="qStreak"></span></span></div>
       <div class="prog" aria-hidden="true"><i id="qBar"></i></div>
     </div>
     <section class="card">
-      <div class="qmeta"><span class="sec" id="qSec"></span><span class="qtype" id="qType"></span><span class="gold hidden" id="qGold">⭐ سؤال ذهبي ×2</span></div>
-      <details class="passage hidden" id="qPassage"><summary>📖 القطعة: اقرأها ثم أجب</summary><div class="psg"></div></details>
+      <div class="qmeta"><span class="sec" id="qSec"></span><span class="qtype" id="qType"></span><span class="gold hidden" id="qGold">⭐ Gold question ×2</span></div>
+      <details class="passage hidden" id="qPassage"><summary>📖 Passage: read it, then answer</summary><div class="psg"></div></details>
       <p class="qnum" id="qNum"></p>
       <div id="qEx"></div>
       <div class="qtext en" id="qText"></div>
       <div id="qAns"></div>
       <p class="fb" id="qFb" aria-live="polite"></p>
       <div class="qnav">
-        <button class="btn ghost sm" id="skipBtn" type="button">تخطَّ السؤال ←</button>
-        <button class="btn ghost sm" id="finishBtn" type="button">إنهاء الاختبار</button>
+        <button class="btn ghost sm" id="skipBtn" type="button">Skip →</button>
+        <button class="btn ghost sm" id="finishBtn" type="button">Finish quiz</button>
       </div>
-      <div class="dots" id="qDots" aria-label="الأسئلة"></div>
+      <div class="dots" id="qDots" aria-label="Questions"></div>
     </section>
   </main>
 
   <!-- HOST-PACED (phone) -->
   <main id="vHost" class="hidden">
-    <div class="qbar"><div class="row"><span class="pts" id="hRank"></span><b id="hProg" class="en"></b><span class="pts"><span id="hPts">0</span> <small>نقطة</small> <span class="streak" id="hStreak"></span></span></div></div>
+    <div class="qbar"><div class="row"><span class="pts" id="hRank"></span><b id="hProg" class="en"></b><span class="pts"><span id="hPts">0</span> <small>pts</small> <span class="streak" id="hStreak"></span></span></div></div>
     <section class="card hcard hidden" id="hCount">
       <p class="muted" id="hcLabel"></p>
-      <div class="qmeta" style="justify-content:center"><span class="qtype" id="hcType"></span><span class="gold hidden" id="hcGold">⭐ سؤال ذهبي ×2</span></div>
+      <div class="qmeta" style="justify-content:center"><span class="qtype" id="hcType"></span><span class="gold hidden" id="hcGold">⭐ Gold question ×2</span></div>
       <div class="bignum" id="hcNum">3</div>
-      <p style="font-weight:800">استعد!</p>
+      <p style="font-weight:800">Get ready!</p>
     </section>
     <section class="card hidden" id="hQ">
       <div class="tbar"><i id="hTbar"></i></div>
       <div class="qmeta"><span class="qtype" id="hType"></span><span class="gold hidden" id="hGold">⭐ ×2</span><span class="timer" id="hTimer" style="margin-inline-start:auto;font-size:1rem;min-width:60px">20</span></div>
-      <details class="passage hidden" id="hPassage"><summary>📖 القطعة: اقرأها ثم أجب</summary><div class="psg"></div></details>
+      <details class="passage hidden" id="hPassage"><summary>📖 Passage: read it, then answer</summary><div class="psg"></div></details>
       <div id="hEx"></div>
       <div class="qtext en" id="hText"></div>
       <div id="hAns"></div>
     </section>
     <section class="card waitbox hidden" id="hWait">
       <div class="spin" aria-hidden="true"></div>
-      <h2>تم إرسال إجابتك ✓</h2>
-      <p class="muted" id="hWaitTxt">انتظر حتى ينتهي الوقت لتعرف النتيجة...</p>
+      <h2>Answer sent ✓</h2>
+      <p class="muted" id="hWaitTxt">Wait for the timer to see your result...</p>
     </section>
     <section class="hidden" id="hRes"></section>
     <section class="card hcard hidden" id="hBoard">
       <div id="hbBud"></div>
       <h2 id="hbRank"></h2>
-      <p class="muted" id="hbTxt">انظر للشاشة لتشوف الترتيب 👀</p>
+      <p class="muted" id="hbTxt">Look at the screen to see the ranking 👀</p>
     </section>
   </main>
 
@@ -202,22 +203,22 @@
   <main id="vDone" class="hidden">
     <section class="card result">
       <div id="dnBud"></div>
-      <h1 id="dnHead">أحسنت!</h1>
+      <h1 id="dnHead">Well done!</h1>
       <div class="ring" id="dnRing"><div><div class="bigscore"><span id="dnScore">0</span><small id="dnTot"></small></div></div></div>
       <p class="rank" id="dnRank"></p>
       <p style="font-family:Lexend;font-weight:800;color:var(--navy)" id="dnPts"></p>
       <p class="muted" id="dnMsg"></p>
       <div id="dnPodium"></div>
-      <h2 style="margin-top:14px">لوحة الترتيب</h2>
+      <h2 style="margin-top:14px">Leaderboard</h2>
       <ol class="board" id="dnBoard"></ol>
       <p class="muted" id="dnWait"></p>
     </section>
     <div id="channel2"></div>
   </main>
 
-  <p class="foot"><span class="en">Talent Arena</span> · ساحة المواهب<br>مدارس أجيال المواهب · الدمام<br><b class="credit en">Created by Hamada Dife</b></p>
+  <p class="foot"><span class="en">Talent Arena</span> · ساحة المواهب<br>Ajyal Al-Mawahib Schools · Dammam<br><b class="credit en">Created by Hamada Dife</b></p>
 </div>
-<div class="pausebox hidden" id="pauseBox"><div>⏸️ الاختبار متوقف مؤقتًا<br><small style="font-weight:600">انتظر المعلم، وسيكمل الوقت من حيث توقف</small></div></div>
+<div class="pausebox hidden" id="pauseBox"><div>⏸️ The quiz is paused<br><small style="font-weight:600">Wait for your teacher. The timer will continue from where it stopped.</small></div></div>
 
 <script src="bg.js"></script>
 <script src="common.js"></script>
@@ -270,9 +271,9 @@ $('#joinForm').addEventListener('submit', async e => {
   e.preventDefault(); FUN.unlock();
   const code = pin.value.trim(), name = $('#name').value.trim();
   $('#joinErr').textContent = '';
-  if (code.length !== 6) return $('#joinErr').textContent = 'رمز الاختبار 6 أرقام.';
+  if (code.length !== 6) return $('#joinErr').textContent = 'The code has 6 digits.';
   if (name.length < 2) return $('#joinErr').textContent = GQ.ERR.BAD_NAME;
-  const b = $('#joinBtn'); b.disabled = true; b.textContent = 'جارٍ الدخول...';
+  const b = $('#joinBtn'); b.disabled = true; b.textContent = 'Joining...';
   try {
     const r = await rpc('ta_join', { p_code: code, p_name: name, p_avatar: budPick });
     me = { player_id: r.player_id, token: r.token, code, name: r.name };
@@ -282,11 +283,11 @@ $('#joinForm').addEventListener('submit', async e => {
     FUN.sfx('go');
     await refresh(true);
   } catch (err) { $('#joinErr').textContent = err.message; }
-  finally { b.disabled = false; b.textContent = 'ادخل التحدي'; }
+  finally { b.disabled = false; b.textContent = 'Join the challenge'; }
 });
 
 $$('[data-leave]').forEach(b => b.onclick = async () => {
-  if (!await ask('تدخل باسم آخر؟', 'ستخرج من هذا الجهاز، ويبقى اسمك الحالي في قائمة المعلم.', 'نعم، اسم آخر')) return;
+  if (!await ask('Join with another name?', 'You will leave on this device. Your current name stays on the teacher\'s list.', 'Yes, another name')) return;
   if (me) localStorage.removeItem(storeKey(me.code));
   stop(); me = null; Q = null; FUN.music(null); show('vJoin');
 });
@@ -313,7 +314,7 @@ async function refresh(first){
     return schedule(3000);
   }
   $('#pauseBox').classList.toggle('hidden', st.status !== 'paused' || st.finished);
-  $('#hdrBadge').textContent = st.mode === 'host' ? 'تحدّي العرض' : st.mode === 'live' ? 'مباشر' : 'مفتوح حتى موعد';
+  $('#hdrBadge').textContent = st.mode === 'host' ? 'Screen Challenge' : st.mode === 'live' ? 'Live' : 'Open until deadline';
 
   if (st.status === 'ended' || (st.mode !== 'host' && st.finished)) { FUN.music(null); await showDone(); return schedule(st.status === 'ended' ? 15000 : 5000); }
   if (st.mode === 'host') { if (st.points == null) st.points = LAST.points; else LAST.points = st.points; if (st.streak == null) st.streak = LAST.streak; else LAST.streak = st.streak; return hostTick(); }
@@ -332,10 +333,10 @@ async function refresh(first){
 function showLobby(){
   $('#lbBud').innerHTML = FUN.avatar(st.avatar, 120);
   $('#lbName').textContent = st.name;
-  $('#lbCount').textContent = `${st.players} طالب في التحدي حتى الآن`;
+  $('#lbCount').textContent = `${st.players} student${st.players === 1 ? '' : 's'} in the challenge so far`;
   $('#lbRules').innerHTML = st.mode === 'host'
-    ? `<li>المعلم يعرض كل سؤال على الشاشة، وأنت تجاوب من الآيباد.</li><li>كلما جاوبت أسرع أخذت نقاطًا أكثر، والسلسلة 🔥 تعطيك نقاطًا إضافية.</li><li>السؤال الذهبي ⭐ نقاطه مضاعفة.</li><li>درجتك من ${st.total}: كل إجابة صحيحة بدرجة.</li>`
-    : `<li>${st.total} سؤالًا: تلاحظ الأمثلة، تكتشف القاعدة، ثم تطبّقها.</li><li>كل إجابة صحيحة بدرجة، والمجموع من ${st.total}.</li><li>تقدر تتخطى السؤال وترجع له قبل نهاية الوقت.</li><li>الترتيب بالدرجة، وعند التعادل الأسرع يتقدم.</li>`;
+    ? `<li>Your teacher shows each question on the screen, and you answer on your iPad.</li><li>The faster you answer, the more points you get. A 🔥 streak gives bonus points.</li><li>Gold questions ⭐ give double points.</li><li>Your score is out of ${st.total}: one mark for each correct answer.</li>`
+    : `<li>${st.total} questions: notice the examples, discover the rule, then practise it.</li><li>One mark for each correct answer, out of ${st.total}.</li><li>You can skip a question and come back before time is up.</li><li>Ranking is by score. If scores are equal, the faster student is ahead.</li>`;
   show('vLobby');
 }
 
@@ -359,11 +360,11 @@ function showReady(){
   $('#rdBud').innerHTML = FUN.avatar(st.avatar, 96);
   $('#rdTitle').textContent = st.title;
   $('#rdName').textContent = st.name;
-  const lim = st.duration > 0 ? `${Math.round(st.duration/60)} دقيقة تبدأ من لحظة ضغطك على «ابدأ».` : 'بدون وقت محدد.';
-  $('#rdRules').innerHTML = `<li>${st.total} سؤالًا: تلاحظ الأمثلة، تكتشف القاعدة، ثم تطبّقها.</li>
-    <li>كل إجابة صحيحة بدرجة، والمجموع من ${st.total}. والسؤال الذهبي ⭐ نقاطه مضاعفة.</li><li>الوقت: ${esc(lim)}</li>
-    ${st.deadline ? `<li>آخر موعد للاختبار: ${esc(fmtDate(st.deadline))}</li>` : ''}
-    <li>بعد ما تخلص تشوف درجتك وترتيبك بين زملائك.</li>`;
+  const lim = st.duration > 0 ? `${Math.round(st.duration/60)} minutes, starting when you press Start.` : 'No time limit.';
+  $('#rdRules').innerHTML = `<li>${st.total} questions: notice the examples, discover the rule, then practise it.</li>
+    <li>One mark for each correct answer, out of ${st.total}. Gold questions ⭐ give double points.</li><li>Time: ${esc(lim)}</li>
+    ${st.deadline ? `<li>Deadline: ${esc(fmtDate(st.deadline))}</li>` : ''}
+    <li>When you finish, you will see your score and your rank in the class.</li>`;
   show('vReady');
 }
 $('#beginBtn').onclick = async () => {
@@ -389,7 +390,7 @@ function setPassage(el, q, sections, passage){
 function renderQ(){
   if (cur < 0) return;
   const q = Q.questions[cur], sec = Q.sections[q.s] || {};
-  $('#qSec').textContent = sec.ar || '';
+  $('#qSec').textContent = sec.t || '';
   $('#qType').textContent = FUN.TYPE_AR[q.t] || '';
   $('#qGold').classList.toggle('hidden', !q.gold);
   setPassage($('#qPassage'), q, Q.sections, Q.passage);
@@ -398,7 +399,7 @@ function renderQ(){
   $('#qText').innerHTML = ANS.hl(q.q);
   const a = ansOf(cur);
   ANS.render($('#qAns'), q, { locked: a !== undefined, onSubmit: v => pick(v) });
-  $('#qFb').className = 'fb'; $('#qFb').textContent = a === undefined ? '' : (a ? '✓ أجبت عنه إجابة صحيحة' : '✗ أجبت عنه، والإجابة كانت خطأ');
+  $('#qFb').className = 'fb'; $('#qFb').textContent = a === undefined ? '' : (a ? '✓ You answered this correctly' : '✗ You answered this, but it was wrong');
   paintBar();
 }
 function paintBar(){
@@ -408,7 +409,7 @@ function paintBar(){
   $('#qStreak').textContent = st.streak >= 2 ? `🔥${st.streak}` : '';
   $('#qBar').style.width = (st.answered / st.total * 100) + '%';
   const d = $('#qDots');
-  d.innerHTML = Array.from({length: total()}, (_, i) => { const a = ansOf(i); return `<button type="button" class="dot ${a === true ? 'ok' : a === false ? 'bad' : ''} ${i === cur ? 'cur' : ''}" data-i="${i}" aria-label="سؤال ${i+1}">${i+1}</button>`; }).join('');
+  d.innerHTML = Array.from({length: total()}, (_, i) => { const a = ansOf(i); return `<button type="button" class="dot ${a === true ? 'ok' : a === false ? 'bad' : ''} ${i === cur ? 'cur' : ''}" data-i="${i}" aria-label="Question ${i+1}">${i+1}</button>`; }).join('');
   $$('.dot', d).forEach(b => b.onclick = () => { cur = +b.dataset.i; renderQ(); window.scrollTo({top:0,behavior:'smooth'}); });
 }
 async function pick(val){
@@ -422,7 +423,7 @@ async function pick(val){
     ANS.mark($('#qAns'), val, r.correct);
     FUN.sfx(r.correct ? 'ok' : 'bad');
     const fb = $('#qFb'); fb.className = 'fb ' + (r.correct ? 'ok' : 'bad');
-    fb.textContent = r.correct ? (st.streak >= 3 ? `🔥 سلسلة ${st.streak}! استمر` : pickOne(['✓ صحيح! ممتاز','✓ إجابة صحيحة!','✓ رائع!'])) : '✗ إجابة خطأ، ركّز في السؤال القادم';
+    fb.textContent = r.correct ? (st.streak >= 3 ? `🔥 ${st.streak} in a row! Keep going` : pickOne(['✓ Correct! Excellent','✓ Right answer!','✓ Awesome!'])) : '✗ Not quite. Focus on the next one';
     paintBar();
     setTimeout(() => {
       busy = false;
@@ -436,10 +437,10 @@ async function pick(val){
   }
 }
 const pickOne = a => a[Math.random() * a.length | 0];
-$('#skipBtn').onclick = () => { const n = firstOpen(cur + 1); if (n >= 0 && n !== cur) { cur = n; renderQ(); } else toast('هذا آخر سؤال لم تُجب عنه'); };
+$('#skipBtn').onclick = () => { const n = firstOpen(cur + 1); if (n >= 0 && n !== cur) { cur = n; renderQ(); } else toast('This is the last unanswered question'); };
 $('#finishBtn').onclick = async () => {
   const left = st.total - st.answered;
-  if (!await ask('تنهي الاختبار الآن؟', left ? `باقي ${left} سؤال بدون إجابة، ولن تقدر ترجع لها بعد الإنهاء.` : 'ستظهر لك درجتك وترتيبك.', 'نعم، أنهِ الاختبار', left > 0)) return;
+  if (!await ask('Finish the quiz now?', left ? `${left} question${left === 1 ? ' is' : 's are'} still unanswered, and you can't go back after finishing.` : 'You will see your score and rank.', 'Yes, finish', left > 0)) return;
   try { st = await rpc('ta_finish', { p_player: me.player_id, p_token: me.token }); await refresh(false); } catch (err) { toast(err.message, 'bad'); }
 };
 
@@ -476,18 +477,18 @@ function hostTick(){
         FUN.sfx(!m ? 'gong' : m.correct ? 'ok' : 'bad');
         if (m && m.correct && st.streak >= 3) setTimeout(() => FUN.sfx('pop'), 400);
         $('#hRes').innerHTML = `<div class="res ${cls}"><div class="ic">${!m ? '⏰' : m.correct ? '✓' : '✗'}</div>
-          <h2>${!m ? 'انتهى الوقت!' : m.correct ? pickOne(['صحيح! 👏','أحسنت!','بطل! 💪']) : 'إجابة خطأ'}</h2>
+          <h2>${!m ? 'Time\'s up!' : m.correct ? pickOne(['Correct! 👏','Well done!','Champion! 💪']) : 'Wrong answer'}</h2>
           ${m && m.correct ? `<div class="plus" dir="ltr">+${(m.points||0).toLocaleString('en')}</div>` : ''}
-          ${st.streak >= 2 ? `<p style="font-weight:800;font-size:1.1rem">🔥 سلسلة ${st.streak} إجابات صحيحة</p>` : m && !m.correct ? '<p>السلسلة انقطعت، ابدأ من جديد 💪</p>' : ''}
-          <p style="font-weight:700">أنت في المركز ${st.rank} · ${(st.points||0).toLocaleString('en')} نقطة</p></div>
-          <div class="card">${ANS.exHTML(q)}<p style="margin:0 0 6px;font-weight:800">الإجابة الصحيحة:</p>${ANS.keyHTML(q, h.key)}
-          ${h.expl ? `<div class="clue"><b>💡 الشرح:</b> ${esc(h.expl)}</div>` : ''}</div>`;
+          ${st.streak >= 2 ? `<p style="font-weight:800;font-size:1.1rem">🔥 ${st.streak} correct in a row</p>` : m && !m.correct ? '<p>Streak broken. Start a new one 💪</p>' : ''}
+          <p style="font-weight:700">You are #${st.rank} · ${(st.points||0).toLocaleString('en')} pts</p></div>
+          <div class="card">${ANS.exHTML(q)}<p style="margin:0 0 6px;font-weight:800">Correct answer:</p>${ANS.keyHTML(q, h.key)}
+          ${h.expl ? `<div class="clue"><b>💡 Explanation</b><div dir="rtl">${esc(h.expl)}</div></div>` : ''}</div>`;
         showS('hRes');
       }
     }
   }
   if (h.phase === 'board') {
-    if (H.key !== key) { H.key = key; $('#hbBud').innerHTML = FUN.avatar(st.avatar, 110); $('#hbRank').textContent = `أنت في المركز ${st.rank} من ${st.players}`; $('#hbTxt').textContent = `${(st.points||0).toLocaleString('en')} نقطة · انظر للشاشة 👀`; showS('hBoard'); }
+    if (H.key !== key) { H.key = key; $('#hbBud').innerHTML = FUN.avatar(st.avatar, 110); $('#hbRank').textContent = `You are #${st.rank} of ${st.players}`; $('#hbTxt').textContent = `${(st.points||0).toLocaleString('en')} pts · look at the screen 👀`; showS('hBoard'); }
   }
   H.lastPhase = h.phase;
   schedule(1500);
@@ -497,7 +498,7 @@ function paintHost(q, h, showS){
   if (now < H.startsAt) {
     const n = Math.ceil((H.startsAt - now) / 1000);
     if (H.ticked !== n) { H.ticked = n; FUN.sfx('tick'); }
-    $('#hcLabel').textContent = `السؤال ${h.q_index + 1} من ${st.total}`;
+    $('#hcLabel').textContent = `Question ${h.q_index + 1} of ${st.total}`;
     $('#hcType').textContent = FUN.TYPE_AR[q.t]; $('#hcGold').classList.toggle('hidden', !q.gold);
     $('#hcNum').textContent = n; showS('hCount'); return;
   }
@@ -519,7 +520,7 @@ function paintHost(q, h, showS){
 }
 async function hostSend(qi, val){
   if (H.submitted) return; H.submitted = true; ANS.lock($('#hAns')); FUN.sfx('send'); FUN.music(null);
-  try { await rpc('ta_answer', { p_player: me.player_id, p_token: me.token, p_q: qi, p_answer: val }); $('#hWait').classList.remove('hidden'); $('#hQ').classList.add('hidden'); $('#hWaitTxt').textContent = 'انتظر حتى ينتهي الوقت لتعرف النتيجة...'; }
+  try { await rpc('ta_answer', { p_player: me.player_id, p_token: me.token, p_q: qi, p_answer: val }); $('#hWait').classList.remove('hidden'); $('#hQ').classList.add('hidden'); $('#hWaitTxt').textContent = 'Wait for the timer to see your result...'; }
   catch (err) { if (err.code === 'TOO_EARLY') { H.submitted = false; ANS.unlock($('#hAns')); return; } toast(err.message, 'bad'); }
   schedule(600);
 }
@@ -535,17 +536,17 @@ async function showDone(){
   $('#dnBud').innerHTML = FUN.avatar(st.avatar, 96);
   $('#dnScore').textContent = st.score; $('#dnTot').textContent = '/' + st.total;
   $('#dnRing').style.setProperty('--p', pct);
-  $('#dnPts').textContent = `${(st.points||0).toLocaleString('en')} نقطة`;
-  $('#dnHead').textContent = pct >= 90 ? 'أداء بطل! 🏆' : pct >= 70 ? 'أحسنت! 👏' : pct >= 50 ? 'بداية جيدة 💪' : 'لا تستسلم! 📚';
-  $('#dnMsg').textContent = pct >= 70 ? 'استمر على نفس المستوى، وراجع الأسئلة التي أخطأت فيها.' : 'ارجع للأمثلة، ولاحظ الكلمة قبل who و which و that، وبتلقى القاعدة بنفسك.';
+  $('#dnPts').textContent = `${(st.points||0).toLocaleString('en')} pts`;
+  $('#dnHead').textContent = pct >= 90 ? 'Champion performance! 🏆' : pct >= 70 ? 'Well done! 👏' : pct >= 50 ? 'Good start 💪' : 'Don\'t give up! 📚';
+  $('#dnMsg').textContent = pct >= 70 ? 'Keep it up, and review the questions you missed.' : 'Go back to the examples and look at the word before who, which and that. You will find the rule yourself.';
   if (!celebrated && pct >= 70) { celebrated = true; confetti(); FUN.sfx('win'); }
   try {
     const b = await rpc('ta_board', { p_player: me.player_id, p_token: me.token });
     const rows = b.rows, host = b.mode === 'host'; const myIdx = rows.findIndex(r => r.id === b.me);
     const finishedCount = rows.filter(r => r.finished).length;
-    $('#dnRank').textContent = myIdx >= 0 ? `ترتيبك ${myIdx + 1} من ${rows.length}` : '';
+    $('#dnRank').textContent = myIdx >= 0 ? `Your rank: ${myIdx + 1} of ${rows.length}` : '';
     const ended = b.status === 'ended';
-    $('#dnWait').textContent = ended ? 'انتهى التحدي، وهذا الترتيب النهائي.' : `أنهى ${finishedCount} من ${rows.length}. الترتيب يتحدّث تلقائيًا حتى نهاية الاختبار.`;
+    $('#dnWait').textContent = ended ? 'The challenge is over. This is the final ranking.' : `${finishedCount} of ${rows.length} finished. The ranking updates until the quiz ends.`;
     const val = r => host ? (r.points||0).toLocaleString('en') : `${r.score}/${st.total}`;
     const top = rows.slice(0, 3);
     $('#dnPodium').innerHTML = ended && top.length ? `<div class="podium">${[1,0,2].filter(i => top[i]).map(i => `<div class="pod p${i+1}">${FUN.avatar(top[i].avatar, 56)}<div class="medal">${['🥇','🥈','🥉'][i]}</div><div class="who">${esc(top[i].name)}</div><div class="pts2">${val(top[i])}</div><div class="bar">${i+1}</div></div>`).join('')}</div>` : '';

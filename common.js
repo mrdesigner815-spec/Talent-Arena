@@ -4,26 +4,26 @@ const GQ = (() => {
   const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1cGFrbmZwaHR2b3dhc2tkYmFuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQxMjQ5NTMsImV4cCI6MjEwOTcwMDk1M30.1-pSyLW3vgjEWoVnAe2tvXlcjuaxvR1xNuM7Q78wFlY';
 
   const ERR = {
-    NO_SESSION: 'رمز التحدي غير صحيح. صوّر الـ QR مرة ثانية أو اكتب الرقم من الشاشة.',
-    ENDED: 'انتهى هذا الاختبار.',
-    NAME_TAKEN: 'هذا الاسم موجود في الاختبار. اكتب اسمك الثلاثي أو أضف رقمًا.',
-    BAD_NAME: 'اكتب اسمك من حرفين إلى 30 حرفًا.',
-    FULL: 'الاختبار ممتلئ.',
-    NOT_STARTED: 'الاختبار لم يبدأ بعد.',
-    PAUSED: 'الاختبار متوقف مؤقتًا. انتظر المعلم.',
-    TIME_UP: 'انتهى الوقت.',
-    FINISHED: 'أنهيت الاختبار.',
-    NO_PLAYER: 'انتهت جلستك في هذا الاختبار. ادخل من جديد.',
-    AUTH: 'انتهت جلسة الأدمن. سجّل الدخول من جديد.',
-    LOCKED: 'محاولات خاطئة كثيرة. انتظر 5 دقائق ثم حاول.',
-    WEAK: 'كلمة المرور يجب أن تكون 6 أحرف أو أكثر.',
-    ALREADY_SET: 'كلمة مرور الأدمن موجودة مسبقًا. سجّل الدخول بها.',
-    NO_PASSWORD: 'لم تُنشأ كلمة مرور بعد.',
-    WRONG: 'كلمة المرور الحالية غير صحيحة.',
-    BAD_DEADLINE: 'اختر موعد نهاية في المستقبل.',
-    BAD_INPUT: 'تأكد من البيانات المدخلة.',
-    NO_TEST: 'الاختبار غير موجود.',
-    NET: 'تعذّر الاتصال. تأكد من الإنترنت وحاول مرة ثانية.'
+    NO_SESSION: 'Wrong challenge code. Scan the QR again or type the number from the screen.',
+    ENDED: 'This challenge has ended.',
+    NAME_TAKEN: 'This name is already in the challenge. Add your family name or a number.',
+    BAD_NAME: 'Type a name of 2 to 30 letters.',
+    FULL: 'The challenge is full.',
+    NOT_STARTED: 'The challenge has not started yet.',
+    PAUSED: 'The challenge is paused. Wait for your teacher.',
+    TIME_UP: 'Time is up.',
+    FINISHED: 'You have finished the quiz.',
+    NO_PLAYER: 'Your session ended. Please join again.',
+    AUTH: 'Your teacher session ended. Please log in again.',
+    LOCKED: 'Too many wrong tries. Wait 5 minutes, then try again.',
+    WEAK: 'The password must have 6 characters or more.',
+    ALREADY_SET: 'A teacher password already exists. Log in with it.',
+    NO_PASSWORD: 'No password has been created yet.',
+    WRONG: 'The current password is wrong.',
+    BAD_DEADLINE: 'Choose an end time in the future.',
+    BAD_INPUT: 'Please check what you typed.',
+    NO_TEST: 'Quiz not found.',
+    NET: 'Could not connect. Check the internet and try again.'
   };
 
   async function rpc(fn, args = {}) {
@@ -55,11 +55,11 @@ const GQ = (() => {
   };
   const longLeft = s => {
     if (s == null) return '';
-    if (s >= 86400) return `${Math.floor(s / 86400)} يوم و${Math.floor((s % 86400) / 3600)} ساعة`;
-    if (s >= 3600) return `${Math.floor(s / 3600)} ساعة و${Math.floor((s % 3600) / 60)} دقيقة`;
+    if (s >= 86400) return `${Math.floor(s / 86400)} d ${Math.floor((s % 86400) / 3600)} h`;
+    if (s >= 3600) return `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min`;
     return mmss(s);
   };
-  const fmtDate = iso => iso ? new Date(iso).toLocaleString('ar-SA-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }) : '';
+  const fmtDate = iso => iso ? new Date(iso).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }) : '';
 
   function toast(msg, kind = '') {
     let t = $('#toast');
@@ -69,14 +69,14 @@ const GQ = (() => {
   }
 
   // custom confirm dialog (no native alerts)
-  function ask(title, body, okText = 'نعم', danger = false) {
+  function ask(title, body, okText = 'Yes', danger = false) {
     return new Promise(resolve => {
       const d = document.createElement('div');
       d.className = 'modal-back';
       d.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
         <h3 id="mt">${esc(title)}</h3><p>${esc(body)}</p>
         <div class="modal-actions"><button class="btn ${danger ? 'danger' : 'primary'}" data-ok>${esc(okText)}</button>
-        <button class="btn ghost" data-no>إلغاء</button></div></div>`;
+        <button class="btn ghost" data-no>Cancel</button></div></div>`;
       document.body.appendChild(d);
       const done = v => { d.remove(); resolve(v); };
       d.querySelector('[data-ok]').onclick = () => done(true);
@@ -104,12 +104,12 @@ const GQ = (() => {
   function renderChannel(el) {
     el.innerHTML = `
       <section class="card about" aria-labelledby="ab-t">
-        <h2 id="ab-t">كيف تلعب في ساحة المواهب؟</h2>
+        <h2 id="ab-t">How to play in Talent Arena</h2>
         <ol class="howto">
-          <li><span>📷</span><div><b>صوّر الـ QR</b><small>من شاشة المعلم بكاميرا الآيباد، والرمز ينكتب لحاله.</small></div></li>
-          <li><span>🦸</span><div><b>اختر شخصيتك</b><small>اكتب اسمك واختر بطلك، وبيظهر على الشاشة.</small></div></li>
-          <li><span>🔍</span><div><b>لاحظ واكتشف</b><small>اقرأ الأمثلة، ولاحظ الكلمة الملوّنة، واستنتج القاعدة بنفسك.</small></div></li>
-          <li><span>⚡</span><div><b>جاوب بسرعة</b><small>كل ما أسرعت زادت نقاطك، والسلسلة 🔥 تعطيك نقاطًا إضافية.</small></div></li>
+          <li><span>📷</span><div><b>Scan the QR</b><small>Use your iPad camera on the teacher\'s screen. The code fills in by itself.</small></div></li>
+          <li><span>🦸</span><div><b>Pick your character</b><small>Type your name and choose your hero. You will appear on the screen.</small></div></li>
+          <li><span>🔍</span><div><b>Notice and discover</b><small>Read the examples, look at the coloured word, and work out the rule yourself.</small></div></li>
+          <li><span>⚡</span><div><b>Answer fast</b><small>The faster you answer, the more points you get. A 🔥 streak gives bonus points.</small></div></li>
         </ol>
         <p class="madeby en">Created by <b>Hamada Dife</b></p>
       </section>`;
