@@ -181,6 +181,14 @@
 .next-bar{max-width:900px;margin:10px auto 0;display:flex;align-items:center;gap:12px;font-weight:800;color:var(--navy)}
 .next-bar .trk{flex:1;height:12px;border-radius:99px;background:#e6ebf3;overflow:hidden}
 .next-bar .trk i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#7c4dff,#e8457c);transform-origin:left;transition:transform .2s linear}
+
+.late-join{position:fixed;left:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:8px 12px 8px 8px;box-shadow:0 8px 28px rgba(20,20,60,.25);border:3px solid #7c4dff;cursor:pointer;direction:ltr}
+.late-join .lq{width:86px;height:86px}.late-join .lq svg{width:100%;height:100%}
+.late-join .lt{font-family:"Lexend";line-height:1.15;color:var(--navy)}
+.late-join .lt small{display:block;font-weight:800;color:var(--muted);font-size:.8rem}
+.late-join .lt b{display:block;font-size:1.7rem;letter-spacing:2px;color:#7c4dff}
+.late-join.big{left:50%;bottom:50%;transform:translate(-50%,50%);padding:18px 26px 18px 18px}
+.late-join.big .lq{width:280px;height:280px}.late-join.big .lt b{font-size:3.4rem}
 </style>
 </head>
 <body>
@@ -313,6 +321,7 @@
   </main>
 </div>
 
+<div class="late-join hidden" id="lateJoin" title="Click to make it bigger" role="button" aria-label="Join code for late students"><div class="lq" id="lateQr"></div><div class="lt"><small>Late? Scan or go to the site</small>Code<b id="lateCode"></b></div></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <p class="foot"><span class="en">Talent Arena</span><br>Ajyal Al-Mawahib Schools · Dammam<br><b class="credit en">Created by Hamada Dife</b></p>
 <script src="bg.js"></script>
@@ -514,6 +523,10 @@ function render(){
   if (P.length > S.lastPlayers && lobby) FUN.sfx('pop');
   S.lastPlayers = P.length;
   if ($('#qr').dataset.code !== s.code && window.qrcode) { const q = qrcode(0, 'M'); q.addData(link); q.make(); $('#qr').innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); $('#qr').dataset.code = s.code; }
+  const lj = $('#lateJoin'), showLate = !lobby && (s.status === 'running' || s.status === 'paused');
+  lj.classList.toggle('hidden', !showLate); if (!showLate) lj.classList.remove('big');
+  $('#lateCode').textContent = s.code;
+  if ($('#lateQr').dataset.code !== s.code && window.qrcode) { const q2 = qrcode(0, 'M'); q2.addData(link); q2.make(); $('#lateQr').innerHTML = q2.createSvgTag({ cellSize: 4, margin: 1, scalable: true }); $('#lateQr').dataset.code = s.code; }
   if (lobby) FUN.music('lobby');
   // podium
   if (s.status === 'ended' && P.length) {
@@ -759,6 +772,7 @@ $('#delBtn').onclick = async () => {
   if (!await ask('Delete this challenge for good?', 'The challenge and all student results in it will be deleted and can\'t be recovered. Export to Excel first if you need the results.', 'Delete for good', true)) return;
   try { await rpc('ta_admin_control', { p_tok: tok, p_session: sid, p_action: 'delete' }); toast('Deleted'); loadHome(); } catch (err) { toast(err.message, 'bad'); }
 };
+$('#lateJoin').onclick = () => $('#lateJoin').classList.toggle('big');
 $('#joinToggle').onclick = () => { const jb = $('#joinBox'); jb.dataset.manual = 1; jb.classList.toggle('hidden'); };
 $('#copyLink').onclick = async () => { try { await navigator.clipboard.writeText(studentURL(D.session.code)); toast('Student link copied ✓', 'ok'); } catch (_) { toast(studentURL(D.session.code)); } };
 // host start button lives in the join box during the lobby
