@@ -612,7 +612,7 @@ function renderCards(){
       <div class="ppts">${(p.points||0).toLocaleString('en')} pts</div></div>`;
   }).join('');
   $$('[data-kick]').forEach(b => b.onclick = async () => {
-    if (!await ask('Remove this student?', `“${b.dataset.name}” and their answers will be removed from this challenge.`, 'Yes, remove', true)) return;
+    if (!await ask('Remove this student?', `“${b.dataset.name}” and their answers will be removed. They will see a message asking them to join again with their real name, and this name can't be used again in this challenge.`, 'Yes, remove', true)) return;
     control('kick', null, b.dataset.kick);
   });
   $('#lb').innerHTML = P.length ? P.map((p, i) => `<li><span class="r">${i+1}</span>${FUN.avatar(p.avatar, 26)}<span class="n">${esc(p.name)}</span><span class="s">${D.session.mode === 'host' ? (p.points||0).toLocaleString('en') : '✓ ' + p.score}</span><span class="tm">${D.session.mode !== 'host' && p.secs != null ? mmss(p.fsecs ?? p.secs) : p.streak >= 2 ? '🔥' + p.streak : ''}</span></li>`).join('') : '<li class="muted">Nobody yet</li>';

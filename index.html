@@ -334,7 +334,7 @@ async function refresh(first){
   if (!me) return;
   try { st = await rpc('ta_state', { p_player: me.player_id, p_token: me.token }); }
   catch (err) {
-    if (err.code === 'NO_PLAYER') { localStorage.removeItem(storeKey(me.code)); me = null; stop(); show('vJoin'); $('#joinErr').textContent = err.message; return; }
+    if (err.code === 'NO_PLAYER' || err.code === 'KICKED') { localStorage.removeItem(storeKey(me.code)); me = null; stop(); show('vJoin'); $('#name').value = ''; $('#joinErr').textContent = err.message; if (err.code === 'KICKED') { $('#name').focus(); FUN.sfx('bad'); } return; }
     if (first) { show('vJoin'); $('#joinErr').textContent = err.message; return; }
     return schedule(3000);
   }
@@ -480,7 +480,7 @@ async function pick(val){
   } catch (err) {
     busy = false; ANS.unlock($('#qAns'));
     toast(err.message, 'bad');
-    if (['ENDED','TIME_UP','FINISHED','PAUSED','NO_PLAYER'].includes(err.code)) refresh(false);
+    if (['ENDED','TIME_UP','FINISHED','PAUSED','NO_PLAYER','KICKED'].includes(err.code)) refresh(false);
   }
 }
 const triesOf = i => (st && st.tries && st.tries[String(i)]) || 0;
