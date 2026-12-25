@@ -93,7 +93,7 @@
       g.fillStyle = '#212121'; g.font = '14px Arial'; g.textAlign = 'right';
       g.fillText(r.label, left - 10, y + rowH / 2); g.textAlign = 'left';
       g.fillStyle = '#f5f5f5'; g.fillRect(left, y + 6, span, rowH - 12);
-      g.fillStyle = level(r.pct).bar; g.fillRect(left, y + 6, Math.max(2, span * r.pct / 100), rowH - 12);
+      g.fillStyle = r.color || level(r.pct).bar; g.fillRect(left, y + 6, Math.max(2, span * r.pct / 100), rowH - 12);
       g.fillStyle = '#212121'; g.font = 'bold 13px Arial';
       g.fillText(r.pct + '%', left + span * r.pct / 100 + 6, y + rowH / 2);
     });
@@ -106,15 +106,21 @@
   function pctCell(cell, p) { cell.value = p / 100; cell.numFmt = '0%'; cell.alignment = { horizontal: 'center' }; cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: level(p).fill } }; cell.border = box; }
 
   function build(ExcelJS, makeCanvas, D, T) {
-    const A = analyse(D, T);
     const wb = new ExcelJS.Workbook();
     wb.creator = 'Talent Arena';
+    addChallenge(wb, makeCanvas, D, T, 'Results', 'Diagnostic analysis chart');
+    wb.views = [{ activeTab: 1 }];
+    return wb;
+  }
+
+  function addChallenge(wb, makeCanvas, D, T, resName, diagName) {
+    const A = analyse(D, T);
     const cls = D.session.class_name || '';
     const title = (T && T.title) || D.session.title || 'Challenge';
     const date = new Date().toISOString().slice(0, 10);
 
     // ---- Results (same columns as before)
-    const R = wb.addWorksheet('Results');
+    const R = wb.addWorksheet(resName);
     const cols = ['Rank', 'Name', 'Class', 'Score', 'Out of', 'Percent %', 'Points', 'Answered', 'Time', 'Status'];
     for (let q = 0; q < D.total; q++) cols.push('Q' + (q + 1));
     R.addRow(cols).eachCell(head);
@@ -130,7 +136,7 @@
     R.pageSetup = { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: 9 };
 
     // ---- Diagnostic analysis chart
-    const S = wb.addWorksheet('Diagnostic analysis chart', { properties: { tabColor: { argb: 'FF3949AB' } },
+    const S = wb.addWorksheet(diagName, { properties: { tabColor: { argb: 'FF3949AB' } },
       pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: 9, margins: { left: 0.3, right: 0.3, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 } } });
     S.getColumn(1).width = 26;
     for (let c = 2; c <= 16; c++) S.getColumn(c).width = 13;
@@ -242,10 +248,137 @@
       });
       r = Math.max(r, start + rowsNeeded) + 2;
     });
-    wb.views = [{ activeTab: 1 }];
+    return A;
+  }
+
+  // ---------- one KPI workbook for many challenges
+  const safeName = n => n.replace(/[\[\]:*?\/\\]/g, ' ').slice(0, 31);
+  function buildKPI(ExcelJS, makeCanvas, list) {
+    const wb = new ExcelJS.Workbook(); wb.creator = 'Talent Arena';
+    const K = wb.addWorksheet('KPI Dashboard', { properties: { tabColor: { argb: 'FF1A237E' } },
+      pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: 9 } });
+    const ST = wb.addWorksheet('Students', { properties: { tabColor: { argb: 'FF00897B' } },
+      pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: 9 } });
+    const rows = [];
+    const used = new Set();
+    list.forEach(({ D, T }) => {
+      const cls = D.session.class_name || 'No class';
+      let base = `${cls} ${D.session.code}`; let b = base, i = 2; while (used.has(b)) b = base + ' ' + i++; used.add(b);
+      const resName = safeName(b + ' Results'), diagName = safeName(b + ' Diagnostic');
+      const A = addChallenge(wb, makeCanvas, D, T, resName, diagName);
+      const st = A.players.filter(x => x.p.started);
+      const pcts = st.map(x => x.pct);
+      const weakest = [...A.unitsShown.filter(u => u !== 'All units').map(u => [u, A.cls.unit[u].pct]), ...A.skills.map(k => [k, A.cls.skill[k].pct])].sort((a, c) => a[1] - c[1])[0];
+      rows.push({ D, T, A, cls, resName, diagName, st, pcts,
+        date: D.session.created_at ? String(D.session.created_at).slice(0, 10) : '',
+        title: (T && T.title) || D.session.title || '',
+        avg: A.cls.score, hi: pcts.length ? Math.max(...pcts) : 0, lo: pcts.length ? Math.min(...pcts) : 0,
+        mastered: st.filter(x => x.pct >= 80).length, dev: st.filter(x => x.pct >= 60 && x.pct < 80).length, needs: st.filter(x => x.pct < 60).length,
+        finished: D.players.filter(p => p.finished).length, weakest });
+    });
+
+    // ---- KPI Dashboard
+    [24, 34, 10, 12, 10, 10, 10, 11, 10, 10, 12, 13, 26, 12, 12].forEach((w, i) => K.getColumn(i + 1).width = w);
+    let r = 1;
+    const put = (row, col, v, style) => { const c = K.getCell(row, col); c.value = v; if (style) Object.assign(c, style); return c; };
+    put(r, 1, 'Talent Arena · KPI Dashboard', { font: { bold: true, size: 18, color: { argb: 'FF1A237E' } } }); r++;
+    put(r, 1, `Made ${new Date().toISOString().slice(0, 10)} · ${rows.length} challenges · Use the tabs at the bottom, or the links in the table, to open each challenge.`, { font: { italic: true, color: { argb: 'FF616161' } } }); r += 2;
+    const all = rows.flatMap(x => x.pcts);
+    const attempts = all.length;
+    const avgAll = attempts ? Math.round(all.reduce((a, c) => a + c, 0) / attempts) : 0;
+    const mAll = all.filter(p => p >= 80).length, nAll = all.filter(p => p < 60).length;
+    const tiles = [['Challenges', rows.length, null], ['Student attempts', attempts, null], ['Average score', avgAll, '%'],
+      ['Mastered (80%+)', attempts ? Math.round(mAll / attempts * 100) : 0, '%'], ['Needs support (<60%)', attempts ? Math.round(nAll / attempts * 100) : 0, '%']];
+    const tileCols = [1, 2, 4, 7, 11];
+    tiles.forEach(([lab, v, unit], i) => {
+      const c0 = tileCols[i], c1 = (tileCols[i + 1] || 14) - 1;
+      K.mergeCells(r, c0, r, c1); K.mergeCells(r + 1, c0, r + 1, c1);
+      const a = K.getCell(r, c0); a.value = lab; a.font = { bold: true, color: { argb: 'FFFFFFFF' } }; a.alignment = { horizontal: 'center' };
+      a.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: ['FF3949AB', 'FF00897B', 'FF5E35B1', 'FF43A047', 'FFE53935'][i] } };
+      const b = K.getCell(r + 1, c0); b.value = unit ? v / 100 : v; if (unit) b.numFmt = '0%';
+      b.font = { bold: true, size: 20, color: { argb: 'FF212121' } }; b.alignment = { horizontal: 'center', vertical: 'middle' };
+      b.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF5F5F5' } }; b.border = box;
+    });
+    K.getRow(r + 1).height = 34; r += 3;
+
+    put(r, 1, 'Every challenge', { font: { bold: true, size: 13, color: { argb: 'FF3949AB' } } }); r++;
+    const H = ['Class', 'Challenge', 'Code', 'Date', 'Questions', 'Started', 'Finished', 'Average', 'Highest', 'Lowest', 'Mastered', 'Needs support', 'Weakest area', 'Results', 'Diagnostic'];
+    H.forEach((h, i) => { const c = K.getCell(r, i + 1); c.value = h; head(c); }); K.getRow(r).height = 28; r++;
+    rows.forEach(x => {
+      const vals = [x.cls, x.title, x.D.session.code, x.date, x.D.total, x.st.length, x.finished];
+      vals.forEach((v, i) => { const c = put(r, i + 1, v); c.border = box; c.alignment = { vertical: 'middle', wrapText: i === 1, horizontal: i > 1 ? 'center' : 'left' }; });
+      pctCell(K.getCell(r, 8), x.avg); pctCell(K.getCell(r, 9), x.hi); pctCell(K.getCell(r, 10), x.lo);
+      [[11, x.mastered], [12, x.needs]].forEach(([c, v]) => { const cc = put(r, c, `${v} of ${x.st.length}`); cc.border = box; cc.alignment = { horizontal: 'center' }; });
+      const w = put(r, 13, x.weakest ? `${x.weakest[0]} (${x.weakest[1]}%)` : '-'); w.border = box;
+      [[14, x.resName], [15, x.diagName]].forEach(([c, n]) => { const cc = put(r, c, { text: 'Open ›', hyperlink: `#'${n}'!A1` }); cc.font = { color: { argb: 'FF1565C0' }, underline: true }; cc.border = box; cc.alignment = { horizontal: 'center' }; });
+      K.getRow(r).height = 30; r++;
+    });
+    r++;
+
+    // by class
+    const classes = [...new Set(rows.map(x => x.cls))].sort();
+    put(r, 1, 'Each class', { font: { bold: true, size: 13, color: { argb: 'FF3949AB' } } }); r++;
+    const tableTop = r;
+    ['Class', 'Challenges', 'Attempts', 'Average', 'Mastered', 'Needs support'].forEach((h, i) => { const c = K.getCell(r, [1, 2, 3, 4, 5, 6][i]); c.value = h; head(c); }); r++;
+    const byClass = classes.map(c => {
+      const rs = rows.filter(x => x.cls === c), ps = rs.flatMap(x => x.pcts);
+      return { c, n: rs.length, att: ps.length, avg: ps.length ? Math.round(ps.reduce((a, b) => a + b, 0) / ps.length) : 0,
+        m: ps.filter(p => p >= 80).length, nd: ps.filter(p => p < 60).length };
+    });
+    byClass.forEach(x => {
+      [x.c, x.n, x.att].forEach((v, i) => { const c = put(r, i + 1, v); c.border = box; c.alignment = { horizontal: i ? 'center' : 'left' }; });
+      pctCell(K.getCell(r, 4), x.avg);
+      [[5, x.m], [6, x.nd]].forEach(([c, v]) => { const cc = put(r, c, `${v} of ${x.att}`); cc.border = box; cc.alignment = { horizontal: 'center' }; });
+      r++;
+    });
+    r += 2;
+    // charts
+    const chartTop = r;
+    const c1 = barChart(makeCanvas, 'Average score by challenge', rows.map(x => ({ label: `${x.cls} · ${x.D.session.code}`, pct: x.avg })), 560);
+    const c2 = barChart(makeCanvas, 'Average score by class', byClass.map(x => ({ label: x.c, pct: x.avg })), 560);
+    const c3 = barChart(makeCanvas, 'All attempts by level', [
+      { label: 'Mastered (80%+)', pct: attempts ? Math.round(mAll / attempts * 100) : 0, color: '#43a047' },
+      { label: 'Developing (60-79%)', pct: attempts ? Math.round((attempts - mAll - nAll) / attempts * 100) : 0, color: '#fb8c00' },
+      { label: 'Needs support (<60%)', pct: attempts ? Math.round(nAll / attempts * 100) : 0, color: '#e53935' }], 560);
+    K.addImage(wb.addImage({ base64: c1.b64, extension: 'png' }), { tl: { col: 0, row: chartTop - 1 }, ext: { width: c1.w, height: c1.h }, editAs: 'oneCell' });
+    K.addImage(wb.addImage({ base64: c2.b64, extension: 'png' }), { tl: { col: 7, row: chartTop - 1 }, ext: { width: c2.w, height: c2.h }, editAs: 'oneCell' });
+    const hMax = Math.max(c1.h, c2.h);
+    for (let k = 0; k < Math.ceil(hMax / 20) + Math.ceil(c3.h / 20) + 4; k++) K.getRow(chartTop + k).height = 15;
+    K.addImage(wb.addImage({ base64: c3.b64, extension: 'png' }), { tl: { col: 0, row: chartTop - 1 + Math.ceil(hMax / 20) + 1 }, ext: { width: c3.w, height: c3.h }, editAs: 'oneCell' });
+
+    // ---- Students
+    [10, 26, 12, 10, 10, 10, 36, 14, 44].forEach((w, i) => ST.getColumn(i + 1).width = w);
+    let s2 = 1;
+    const sp = (row, col, v, style) => { const c = ST.getCell(row, col); c.value = v; if (style) Object.assign(c, style); return c; };
+    sp(s2, 1, 'Students across all challenges', { font: { bold: true, size: 16, color: { argb: 'FF00695C' } } }); s2++;
+    sp(s2, 1, 'Students are matched by the class and the name they typed, so a student who typed his name differently shows on two rows.', { font: { italic: true, size: 9, color: { argb: 'FF757575' } } }); s2 += 2;
+    ['Class', 'Name', 'Challenges', 'Average', 'Best', 'Latest', 'Latest challenge', 'Level', 'Needs study (latest)'].forEach((h, i) => { const c = ST.getCell(s2, i + 1); c.value = h; head(c); });
+    ST.getRow(s2).height = 26; s2++;
+    const people = new Map();
+    rows.slice().sort((a, b) => (a.D.session.created_at || '').localeCompare(b.D.session.created_at || '')).forEach(x => {
+      x.st.forEach(y => {
+        const key = x.cls + '|' + y.p.name.trim().toLowerCase();
+        if (!people.has(key)) people.set(key, { cls: x.cls, name: y.p.name.trim(), list: [] });
+        const needs = [...x.A.unitsShown.filter(u => y.unit[u].pct < 60 && u !== 'All units'), ...x.A.skills.filter(k => y.skill[k].pct < 60)];
+        people.get(key).list.push({ pct: y.pct, title: `${x.title} (${x.D.session.code})`, needs });
+      });
+    });
+    [...people.values()].sort((a, b) => a.cls.localeCompare(b.cls) || (b.list.reduce((s, v) => s + v.pct, 0) / b.list.length) - (a.list.reduce((s, v) => s + v.pct, 0) / a.list.length)).forEach(pp => {
+      const avg = Math.round(pp.list.reduce((s, v) => s + v.pct, 0) / pp.list.length), last = pp.list[pp.list.length - 1];
+      [pp.cls, pp.name, pp.list.length].forEach((v, i) => { const c = sp(s2, i + 1, v); c.border = box; c.alignment = { horizontal: i === 2 ? 'center' : 'left' }; });
+      pctCell(ST.getCell(s2, 4), avg); pctCell(ST.getCell(s2, 5), Math.max(...pp.list.map(v => v.pct))); pctCell(ST.getCell(s2, 6), last.pct);
+      const t = sp(s2, 7, last.title); t.border = box; t.alignment = { wrapText: true, vertical: 'middle' };
+      const l = sp(s2, 8, level(avg).name); l.border = box; l.alignment = { horizontal: 'center' };
+      const n = sp(s2, 9, last.needs.length ? last.needs.join(', ') : 'Nothing below 60%'); n.border = box; n.alignment = { wrapText: true, vertical: 'middle' };
+      if (last.needs.length) n.font = { color: { argb: 'FFC62828' } };
+      ST.getRow(s2).height = Math.max(18, 15 * Math.ceil(Math.max(last.title.length / 34, n.value.length / 42)) + 3);
+      s2++;
+    });
+    ST.views = [{ state: 'frozen', ySplit: 4 }];
+    wb.views = [{ activeTab: 0 }];
     return wb;
   }
 
-  const api = { build, analyse };
+  const api = { build, buildKPI, analyse };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TA_XLSX = api;
 })(typeof window !== 'undefined' ? window : globalThis);

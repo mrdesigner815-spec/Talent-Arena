@@ -254,7 +254,8 @@
       <ul class="slist" id="bankList"></ul>
     </section>
     <section class="card">
-      <h2>Your challenges</h2>
+      <div class="bank-h"><h2 style="margin:0">Your challenges</h2><span class="grow"></span><button class="btn primary sm" id="kpiBtn" type="button">📊 KPI Excel (all challenges)</button></div>
+      <p class="muted" style="margin:4px 0 10px">One Excel file with a KPI Dashboard, every student, and the Results and Diagnostic tabs of each challenge.</p>
       <ul class="slist" id="sList"></ul>
     </section>
   </main>
@@ -785,8 +786,7 @@ $('#xlsBtn').onclick = async () => {
   const btn = $('#xlsBtn'); const label = btn.textContent; btn.disabled = true; btn.textContent = '⏳ Excel…';
   try {
     try {
-      if (!window.ExcelJS) await loadScript('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js');
-      if (!window.TA_XLSX) await loadScript('diag.js?v=1');
+      await loadXlsTools();
     } catch (_) { return toast('Could not load the Excel tool. Check the internet.', 'bad'); }
     let T = null;
     try { T = await rpc('ta_admin_tags', { p_tok: tok, p_session: sid }); } catch (_) { T = null; }
@@ -798,6 +798,28 @@ $('#xlsBtn').onclick = async () => {
     a.download = `Talent-Arena_${D.session.class_name ? D.session.class_name + '_' : ''}${D.session.code}_${d}.xlsx`;
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
   } catch (e) { console.error(e); toast('Could not make the Excel file.', 'bad'); }
+  finally { btn.disabled = false; btn.textContent = label; }
+};
+
+async function loadXlsTools(){
+  if (!window.ExcelJS) await loadScript('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js');
+  if (!window.TA_XLSX || !TA_XLSX.buildKPI) await loadScript('diag.js?v=2');
+}
+function saveXlsx(buf, name){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
+const mkCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+$('#kpiBtn').onclick = async () => {
+  const btn = $('#kpiBtn'); const label = btn.textContent; btn.disabled = true; btn.textContent = '⏳ Making the KPI file…';
+  try {
+    try { await loadXlsTools(); } catch (_) { return toast('Could not load the Excel tool. Check the internet.', 'bad'); }
+    const all = await guard(() => rpc('ta_admin_export', { p_tok: tok })); if (!all) return;
+    if (!all.length) return toast('No challenge has results yet.');
+    const wb = TA_XLSX.buildKPI(window.ExcelJS, mkCanvas, all.map(x => ({ D: x, T: x.T })));
+    saveXlsx(await wb.xlsx.writeBuffer(), `Talent-Arena_KPI_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  } catch (e) { console.error(e); toast('Could not make the KPI file.', 'bad'); }
   finally { btn.disabled = false; btn.textContent = label; }
 };
 
