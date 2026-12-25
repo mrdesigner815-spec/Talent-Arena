@@ -135,7 +135,7 @@ const GQ = (() => {
           <li><span>🔍</span><div><b>Notice and discover</b><small>Read the examples, look at the coloured word, and work out the rule yourself.</small></div></li>
           <li><span>⚡</span><div><b>Answer fast</b><small>The faster you answer, the more points you get. A 🔥 streak gives bonus points.</small></div></li>
         </ol>
-        <p class="madeby en">Created by <b>Hamada Dife</b></p>
+        <p class="madeby en">Created by <b>Mr. Hamada Dife</b></p>
       </section>`;
   }
 
