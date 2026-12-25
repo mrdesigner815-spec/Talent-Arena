@@ -782,19 +782,23 @@ $('#jStart').onclick = () => { FUN.unlock(); control(D && D.session.mode === 'ho
 function loadScript(src){ return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
 $('#xlsBtn').onclick = async () => {
   if (!D) return;
-  try { if (!window.XLSX) await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'); }
-  catch (_) { return toast('Could not load the Excel tool. Check the internet.', 'bad'); }
-  const total = D.total;
-  const rows = D.players.map((p, i) => {
-    const r = { 'Rank': i + 1, 'Name': p.name, 'Class': D.session.class_name || '', 'Score': p.score, 'Out of': total, 'Percent %': Math.round(p.score / total * 100), 'Points': p.points || 0, 'Answered': p.answered, 'Time': p.secs != null ? mmss(p.fsecs ?? p.secs) : '', 'Status': p.finished ? 'Finished' : p.started ? 'Not finished' : 'Not started' };
-    for (let q = 0; q < total; q++) { const a = p.ans[String(q)]; r['Q' + (q + 1)] = a === true ? '✓' : a === false ? '✗' : '-'; }
-    return r;
-  });
-  const ws = XLSX.utils.json_to_sheet(rows); ws['!cols'] = [{ wch: 7 }, { wch: 24 }, { wch: 7 }, { wch: 7 }, { wch: 5 }, { wch: 9 }, { wch: 9 }, { wch: 11 }, { wch: 8 }, { wch: 9 }];
-  const wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: false }] };
-  XLSX.utils.book_append_sheet(wb, ws, 'Results');
-  const d = new Date().toISOString().slice(0, 10);
-  XLSX.writeFile(wb, `Talent-Arena_${D.session.class_name ? D.session.class_name + '_' : ''}${D.session.code}_${d}.xlsx`);
+  const btn = $('#xlsBtn'); const label = btn.textContent; btn.disabled = true; btn.textContent = '⏳ Excel…';
+  try {
+    try {
+      if (!window.ExcelJS) await loadScript('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js');
+      if (!window.TA_XLSX) await loadScript('diag.js?v=1');
+    } catch (_) { return toast('Could not load the Excel tool. Check the internet.', 'bad'); }
+    let T = null;
+    try { T = await rpc('ta_admin_tags', { p_tok: tok, p_session: sid }); } catch (_) { T = null; }
+    const wb = TA_XLSX.build(window.ExcelJS, (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, D, T);
+    const buf = await wb.xlsx.writeBuffer();
+    const d = new Date().toISOString().slice(0, 10);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    a.download = `Talent-Arena_${D.session.class_name ? D.session.class_name + '_' : ''}${D.session.code}_${d}.xlsx`;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  } catch (e) { console.error(e); toast('Could not make the Excel file.', 'bad'); }
+  finally { btn.disabled = false; btn.textContent = label; }
 };
 
 // key
